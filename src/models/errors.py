@@ -1,0 +1,2 @@
+class SlotUnavailableError(Exception):
+    pass
