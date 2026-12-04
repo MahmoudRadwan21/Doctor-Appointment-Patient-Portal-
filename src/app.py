@@ -6,6 +6,7 @@ from flask import Flask, session
 
 from config import config_by_name
 from utils.csrf import check_csrf, get_token
+from utils.translation import t
 
 
 def create_app(config_name="development"):
@@ -14,6 +15,7 @@ def create_app(config_name="development"):
 
     app.before_request(check_csrf)
     app.jinja_env.globals["csrf_token"] = get_token
+    app.jinja_env.globals["t"] = t
 
     @app.context_processor
     def inject_language():
