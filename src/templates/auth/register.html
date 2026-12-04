@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}{{ t('register_title') }}{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
+{% endblock %}
+{% block content %}
+<div class="card auth-card auth-card-wide">
+  <h1>{{ t('register_title') }}</h1>
+  <form method="post" action="{{ url_for('auth.register') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <label for="full_name">{{ t('label_full_name') }}</label>
+    <input type="text" id="full_name" name="full_name" maxlength="100"
+           value="{{ form.get('full_name', '') }}"
+           class="{{ 'input-error' if errors.full_name }}" required>
+    {% if errors.full_name %}<div class="field-error">{{ errors.full_name }}</div>{% endif %}
+
+    <label for="email">{{ t('label_email') }}</label>
+    <input type="email" id="email" name="email" maxlength="255"
+           value="{{ form.get('email', '') }}"
+           class="{{ 'input-error' if errors.email }}" required>
+    {% if errors.email %}<div class="field-error">{{ errors.email }}</div>{% endif %}
+
+    <label for="phone">{{ t('label_phone') }} <span class="muted">{{ t('label_optional') }}</span></label>
+    <input type="tel" id="phone" name="phone" maxlength="20"
+           value="{{ form.get('phone', '') }}"
+           class="{{ 'input-error' if errors.phone }}">
+    {% if errors.phone %}<div class="field-error">{{ errors.phone }}</div>{% endif %}
+
+    <label for="date_of_birth">{{ t('label_date_of_birth') }}</label>
+    <input type="date" id="date_of_birth" name="date_of_birth"
+           value="{{ form.get('date_of_birth', '') }}"
+           class="{{ 'input-error' if errors.date_of_birth }}" required>
+    {% if errors.date_of_birth %}<div class="field-error">{{ errors.date_of_birth }}</div>{% endif %}
+
+    <label for="gender">{{ t('label_gender') }}</label>
+    <select id="gender" name="gender" class="{{ 'input-error' if errors.gender }}" required>
+      <option value="">--</option>
+      <option value="Male" {{ 'selected' if form.get('gender') == 'Male' }}>{{ t('gender_male') }}</option>
+      <option value="Female" {{ 'selected' if form.get('gender') == 'Female' }}>{{ t('gender_female') }}</option>
+    </select>
+    {% if errors.gender %}<div class="field-error">{{ errors.gender }}</div>{% endif %}
+
+    <label for="password">{{ t('label_password') }}</label>
+    <input type="password" id="password" name="password"
+           class="{{ 'input-error' if errors.password }}" required>
+    {% if errors.password %}<div class="field-error">{{ errors.password }}</div>{% endif %}
+
+    <label for="confirm_password">{{ t('label_confirm_password') }}</label>
+    <input type="password" id="confirm_password" name="confirm_password" required>
+
+    <div class="checkbox-row">
+      <input type="checkbox" id="consent" name="consent" {{ 'checked' if form.get('consent') }} required>
+      <label for="consent">{{ t('label_consent') }}</label>
+    </div>
+    {% if errors.consent %}<div class="field-error">{{ errors.consent }}</div>{% endif %}
+
+    <button type="submit" class="btn">{{ t('btn_register') }}</button>
+  </form>
+  <p class="auth-links">
+    <a href="{{ url_for('auth.login') }}">{{ t('link_to_login') }}</a>
+  </p>
+</div>
+{% endblock %}

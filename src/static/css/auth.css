@@ -1,0 +1,18 @@
+.auth-card {
+  max-width: 440px;
+  margin: 48px auto;
+}
+.auth-card-wide { max-width: 560px; }
+.auth-card h1 { margin-top: 0; }
+.auth-card .btn { width: 100%; }
+
+.checkbox-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 16px;
+}
+.checkbox-row input { width: auto; margin-top: 4px; }
+.checkbox-row label { margin-top: 0; font-weight: normal; }
+
+.auth-links { margin-top: 16px; text-align: center; }
