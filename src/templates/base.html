@@ -3,21 +3,22 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}{% endblock %} | Clinic Portal</title>
+  <title>{% block title %}{% endblock %} | {{ t('app_name') }}</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  {% block head %}{% endblock %}
 </head>
 <body>
   <header class="topbar">
-    <a class="brand" href="/">Clinic Portal</a>
+    <a class="brand" href="{{ url_for('auth.home') }}">{{ t('app_name') }}</a>
     <nav>
       {% if session.get('user_id') %}
-        <form method="post" action="/logout" class="inline-form">
+        <form method="post" action="{{ url_for('auth.logout') }}" class="inline-form">
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-          <button type="submit" class="btn btn-light">Logout</button>
+          <button type="submit" class="btn btn-light">{{ t('nav_logout') }}</button>
         </form>
       {% else %}
-        <a href="/login">Login</a>
-        <a href="/register">Register</a>
+        <a href="{{ url_for('auth.login') }}">{{ t('nav_login') }}</a>
+        <a href="{{ url_for('auth.register') }}">{{ t('nav_register') }}</a>
       {% endif %}
     </nav>
   </header>
