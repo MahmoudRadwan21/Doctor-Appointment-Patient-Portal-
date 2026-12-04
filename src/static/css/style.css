@@ -312,13 +312,13 @@ tbody tr:nth-child(even) { background: var(--bg-subtle); }
 .slot-booked {
   background: var(--bg-muted);
   border: 1px solid var(--border-default);
-  color: var(--text-subtle);
+  color: var(--text-muted);
   text-decoration: line-through;
   cursor: not-allowed;
 }
 .slot-blocked {
   background: var(--bg-muted);
   border: 1px dashed var(--border-strong);
-  color: var(--text-subtle);
+  color: var(--text-muted);
   cursor: not-allowed;
 }
