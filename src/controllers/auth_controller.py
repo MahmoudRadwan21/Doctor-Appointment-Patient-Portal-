@@ -47,6 +47,21 @@ def parse_birth_date(text):
     return value
 
 
+def read_birth_date(form):
+    # Old single-field form still works (the existing tests post date_of_birth).
+    if "date_of_birth" in form:
+        return parse_birth_date(form.get("date_of_birth", ""))
+    day = form.get("birth_day", "").strip()
+    month = form.get("birth_month", "").strip()
+    year = form.get("birth_year", "").strip()
+    for part in (day, month, year):
+        if not part.isdecimal():
+            return None
+    if len(day) > 2 or len(month) > 2 or len(year) != 4:
+        return None
+    return parse_birth_date(f"{int(year):04d}-{int(month):02d}-{int(day):02d}")
+
+
 def validate_registration(form):
     errors = {}
     full_name = form.get("full_name", "").strip()
@@ -60,7 +75,7 @@ def validate_registration(form):
     if phone and not PHONE_PATTERN.match(phone):
         errors["phone"] = t("err_invalid_phone")
 
-    birth_date = parse_birth_date(form.get("date_of_birth", ""))
+    birth_date = read_birth_date(form)
     if birth_date is None:
         errors["date_of_birth"] = t("err_invalid_date")
     if form.get("gender") not in GENDERS:

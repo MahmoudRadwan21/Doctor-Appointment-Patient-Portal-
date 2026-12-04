@@ -35,6 +35,14 @@ select option { color: initial; }
 }
 .checkbox-row label { margin-top: 0; font-weight: normal; }
 
+.date-fieldset { border: 0; margin: 12px 0 0; padding: 0; min-width: 0; }
+.date-fieldset legend { padding: 0; font-weight: bold; color: var(--text-secondary); }
+.date-row { display: flex; gap: 8px; }
+.date-row > div { flex: 1; min-width: 0; }
+.date-row > div:last-child { flex: 1.5; }
+.date-row label { margin-top: 4px; font-size: 0.85rem; font-weight: normal; color: var(--text-muted); }
+.date-row input { text-align: center; }
+
 .auth-links {
   margin-top: 16px;
   text-align: center;

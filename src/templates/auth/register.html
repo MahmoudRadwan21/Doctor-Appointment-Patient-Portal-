@@ -23,10 +23,29 @@
            value="{{ form.get('phone', '') }}"
            class="{{ 'input-error' if errors.phone }}">
     {% if errors.phone %}<div class="field-error">{{ errors.phone }}</div>{% endif %}
-    <label for="date_of_birth">{{ t('label_date_of_birth') }}</label>
-    <input type="date" id="date_of_birth" name="date_of_birth"
-           value="{{ form.get('date_of_birth', '') }}"
-           class="{{ 'input-error' if errors.date_of_birth }}" required>
+    <fieldset class="date-fieldset">
+      <legend>{{ t('label_date_of_birth') }}</legend>
+      <div class="date-row">
+        <div>
+          <label for="birth_day">{{ t('label_day') }}</label>
+          <input type="text" id="birth_day" name="birth_day" inputmode="numeric" maxlength="2"
+                 autocomplete="bday-day" value="{{ form.get('birth_day', '') }}"
+                 class="{{ 'input-error' if errors.date_of_birth }}" required>
+        </div>
+        <div>
+          <label for="birth_month">{{ t('label_month') }}</label>
+          <input type="text" id="birth_month" name="birth_month" inputmode="numeric" maxlength="2"
+                 autocomplete="bday-month" value="{{ form.get('birth_month', '') }}"
+                 class="{{ 'input-error' if errors.date_of_birth }}" required>
+        </div>
+        <div>
+          <label for="birth_year">{{ t('label_year') }}</label>
+          <input type="text" id="birth_year" name="birth_year" inputmode="numeric" maxlength="4"
+                 autocomplete="bday-year" value="{{ form.get('birth_year', '') }}"
+                 class="{{ 'input-error' if errors.date_of_birth }}" required>
+        </div>
+      </div>
+    </fieldset>
     {% if errors.date_of_birth %}<div class="field-error">{{ errors.date_of_birth }}</div>{% endif %}
     <label for="gender">{{ t('label_gender') }}</label>
     <select id="gender" name="gender" class="{{ 'input-error' if errors.gender }}" required>
