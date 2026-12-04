@@ -26,7 +26,7 @@ select option { color: initial; }
   padding: 0;
   margin-top: 3px;
   flex-shrink: 0;
-  accent-color: var(--brand);
+  accent-color: var(--brand-primary);
 }
 .checkbox-row label { margin-top: 0; font-weight: normal; }
 .auth-links { margin-top: 16px; text-align: center; }
