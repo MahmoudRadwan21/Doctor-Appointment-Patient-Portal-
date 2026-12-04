@@ -17,7 +17,7 @@ bp = Blueprint("auth", __name__)
 # Each teammate's dashboard endpoint. Until it exists, the user lands on the auth home page.
 ROLE_HOME = {
     "patient": "patient.dashboard",
-    "doctor": "schedule.schedule",
+    "doctor": "schedule.view",
     "receptionist": "appointment.appointment_list",
     "admin": "admin.dashboard",
 }
