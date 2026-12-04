@@ -6,13 +6,27 @@
 .auth-card h1 { margin-top: 0; }
 .auth-card .btn { width: 100%; }
 
+label .muted {
+  font-weight: 400;
+  font-size: 0.85em;
+}
+
+select:required:invalid { color: var(--text-subtle); }
+select option { color: initial; }
+
 .checkbox-row {
   display: flex;
   align-items: flex-start;
   gap: 8px;
   margin-top: 16px;
 }
-.checkbox-row input { width: auto; margin-top: 4px; }
+.checkbox-row input {
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  margin-top: 3px;
+  flex-shrink: 0;
+  accent-color: var(--brand);
+}
 .checkbox-row label { margin-top: 0; font-weight: normal; }
-
 .auth-links { margin-top: 16px; text-align: center; }
