@@ -141,6 +141,25 @@ form input.input-error, form select.input-error, form textarea.input-error {
   color: var(--danger-text);
 }
 
+/* Password show/hide (the button is added by password_toggle.js) */
+.password-field { position: relative; margin-top: 4px; }
+.password-field input { margin-top: 0; padding-inline-end: 72px; }
+.password-toggle {
+  position: absolute;
+  inset-inline-end: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--brand-primary);
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+.password-toggle:hover { color: var(--brand-hover); text-decoration: underline; }
+
 /* Buttons */
 .btn {
   display: inline-block;

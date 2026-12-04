@@ -31,5 +31,6 @@
     {% endwith %}
     {% block content %}{% endblock %}
   </main>
+  <script src="{{ url_for('static', filename='js/password_toggle.js') }}" data-show="{{ t('btn_show_password') }}" data-hide="{{ t('btn_hide_password') }}"></script>
 </body>
 </html>
