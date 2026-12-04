@@ -6,10 +6,10 @@ from flask import (Blueprint, flash, redirect, render_template,
 from models.slot import Slot
 from utils.decorators import role_required
 
-schedule_bp = Blueprint("schedule", __name__, url_prefix="/doctor/schedule")
+bp = Blueprint("schedule", __name__, url_prefix="/doctor/schedule")
 
 
-@schedule_bp.get("/")
+@bp.get("/")
 @role_required("doctor")
 def view():
     try:
@@ -20,7 +20,7 @@ def view():
     return render_template("doctor/schedule.html", day=day, slots=slots)
 
 
-@schedule_bp.post("/generate")
+@bp.post("/generate")
 @role_required("doctor")
 def generate():
     day_text = request.form.get("date", "")
@@ -36,7 +36,7 @@ def generate():
     return redirect(url_for("schedule.view", date=day_text))
 
 
-@schedule_bp.post("/<int:slot_id>/<any(block, release):action>")
+@bp.post("/<int:slot_id>/<any(block, release):action>")
 @role_required("doctor")
 def change(slot_id, action):
     change_slot = Slot.block if action == "block" else Slot.release

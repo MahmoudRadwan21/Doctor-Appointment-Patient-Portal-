@@ -5,10 +5,10 @@ from models.appointment import Appointment
 from models.errors import SlotUnavailableError
 from utils.decorators import role_required
 
-appointment_bp = Blueprint("appointment", __name__, url_prefix="/appointments")
+bp = Blueprint("appointment", __name__, url_prefix="/appointments")
 
 
-@appointment_bp.post("/book")
+@bp.post("/book")
 @role_required("patient")
 def book():
     slot_id = request.form.get("slot_id", type=int)
