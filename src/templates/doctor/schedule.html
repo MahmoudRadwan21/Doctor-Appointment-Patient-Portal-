@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h1>My Schedule</h1>
+
+<form method="get" action="{{ url_for('schedule.view') }}">
+    <label for="view-date">Day</label>
+    <input type="date" id="view-date" name="date" value="{{ day }}" required>
+    <button type="submit">Show</button>
+</form>
+
+<h2>Generate slots</h2>
+<form method="post" action="{{ url_for('schedule.generate') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="date">Date</label>
+    <input type="date" id="date" name="date" value="{{ day }}" required>
+    <label for="start">From</label>
+    <input type="time" id="start" name="start" value="09:00" step="1800" required>
+    <label for="end">To</label>
+    <input type="time" id="end" name="end" value="17:00" step="1800" required>
+    <button type="submit">Generate</button>
+</form>
+
+<h2>Slots on {{ day }}</h2>
+{% if slots %}
+<table>
+    <tr><th>Time</th><th>Status</th><th>Action</th></tr>
+    {% for slot in slots %}
+    <tr>
+        <td>{{ slot.start_time.strftime("%H:%M") }} - {{ slot.end_time.strftime("%H:%M") }}</td>
+        <td class="status-{{ slot.status|lower }}">{{ slot.status }}</td>
+        <td>
+            {% if slot.status != "Booked" %}
+            {% set action = "block" if slot.status == "Available" else "release" %}
+            <form method="post"
+                  action="{{ url_for('schedule.change', slot_id=slot.slot_id, action=action) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="date" value="{{ day }}">
+                <button type="submit">{{ "Block" if action == "block" else "Unblock" }}</button>
+            </form>
+            {% endif %}
+        </td>
+    </tr>
+    {% endfor %}
+</table>
+{% else %}
+<p>No slots for this day.</p>
+{% endif %}
+{% endblock %}
