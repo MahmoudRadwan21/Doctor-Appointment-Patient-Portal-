@@ -1,0 +1,54 @@
+.auth-card {
+  max-width: 440px;
+  margin: clamp(24px, 8vh, 80px) auto;
+}
+.auth-card-wide { max-width: 560px; }
+.auth-card h1 { margin-top: 0; }
+.auth-card .btn { width: 100%; }
+
+label .muted {
+  font-weight: 400;
+  font-size: 0.85em;
+}
+
+select:required:invalid { color: var(--text-subtle); }
+select option { color: initial; }
+.field-hint {
+  margin-top: 4px;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.checkbox-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 16px;
+}
+.checkbox-row input {
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  margin-top: 3px;
+  flex-shrink: 0;
+  accent-color: var(--brand-primary);
+}
+.checkbox-row label { margin-top: 0; font-weight: normal; }
+
+.date-fieldset { border: 0; margin: 12px 0 0; padding: 0; min-width: 0; }
+.date-fieldset legend { padding: 0; font-weight: bold; color: var(--text-secondary); }
+.date-row { display: flex; gap: 8px; }
+.date-row > div { flex: 1; min-width: 0; }
+.date-row > div:last-child { flex: 1.5; }
+.date-row label { margin-top: 4px; font-size: 0.85rem; font-weight: normal; color: var(--text-muted); }
+.date-row input { text-align: center; }
+
+.auth-links {
+  margin-top: 16px;
+  text-align: center;
+  color: var(--text-muted);
+}
+.auth-links a {
+  font-weight: 600;
+  text-decoration: underline;
+}
