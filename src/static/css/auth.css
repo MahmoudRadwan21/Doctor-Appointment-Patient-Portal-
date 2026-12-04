@@ -13,6 +13,11 @@ label .muted {
 
 select:required:invalid { color: var(--text-subtle); }
 select option { color: initial; }
+.field-hint {
+  margin-top: 4px;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
 
 .checkbox-row {
   display: flex;

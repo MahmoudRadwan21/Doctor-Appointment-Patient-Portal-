@@ -37,7 +37,9 @@
     {% if errors.gender %}<div class="field-error">{{ errors.gender }}</div>{% endif %}
     <label for="password">{{ t('label_password') }}</label>
     <input type="password" id="password" name="password"
+           aria-describedby="password-hint"
            class="{{ 'input-error' if errors.password }}" required>
+    <div class="field-hint" id="password-hint">{{ t('hint_password') }}</div>
     {% if errors.password %}<div class="field-error">{{ errors.password }}</div>{% endif %}
     <label for="confirm_password">{{ t('label_confirm_password') }}</label>
     <input type="password" id="confirm_password" name="confirm_password" required>
