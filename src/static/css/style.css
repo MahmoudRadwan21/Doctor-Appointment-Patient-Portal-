@@ -82,6 +82,12 @@ a { color: var(--brand-primary); }
 }
 .topbar a { color: var(--text-inverse); text-decoration: none; }
 .topbar nav a { margin-inline-start: 16px; }
+.topbar nav a[aria-current="page"] {
+  font-weight: bold;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+}
 .topbar :focus-visible { outline-color: var(--text-inverse); }
 .brand { font-weight: bold; font-size: 1.2rem; }
 .inline-form { display: inline; margin: 0; }

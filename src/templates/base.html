@@ -17,8 +17,8 @@
           <button type="submit" class="btn btn-light">{{ t('nav_logout') }}</button>
         </form>
       {% else %}
-        <a href="{{ url_for('auth.login') }}">{{ t('nav_login') }}</a>
-        <a href="{{ url_for('auth.register') }}">{{ t('nav_register') }}</a>
+        <a href="{{ url_for('auth.login') }}"{% if request.endpoint == 'auth.login' %} aria-current="page"{% endif %}>{{ t('nav_login') }}</a>
+        <a href="{{ url_for('auth.register') }}"{% if request.endpoint == 'auth.register' %} aria-current="page"{% endif %}>{{ t('nav_register') }}</a>
       {% endif %}
     </nav>
   </header>

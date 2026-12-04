@@ -1,6 +1,6 @@
 .auth-card {
   max-width: 440px;
-  margin: 48px auto;
+  margin: clamp(24px, 8vh, 80px) auto;
 }
 .auth-card-wide { max-width: 560px; }
 .auth-card h1 { margin-top: 0; }
