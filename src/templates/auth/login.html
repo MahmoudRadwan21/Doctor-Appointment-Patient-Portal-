@@ -8,16 +8,14 @@
   <h1>{{ t('login_title') }}</h1>
   <form method="post" action="{{ url_for('auth.login') }}">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-
     <label for="email">{{ t('label_email') }}</label>
     <input type="email" id="email" name="email" value="{{ email or '' }}" required autofocus>
-
     <label for="password">{{ t('label_password') }}</label>
     <input type="password" id="password" name="password" required>
-
     <button type="submit" class="btn">{{ t('btn_login') }}</button>
   </form>
   <p class="auth-links">
+    {{ t('prompt_to_register') }}
     <a href="{{ url_for('auth.register') }}">{{ t('link_to_register') }}</a>
   </p>
 </div>

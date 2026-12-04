@@ -29,4 +29,13 @@ select option { color: initial; }
   accent-color: var(--brand-primary);
 }
 .checkbox-row label { margin-top: 0; font-weight: normal; }
-.auth-links { margin-top: 16px; text-align: center; }
+
+.auth-links {
+  margin-top: 16px;
+  text-align: center;
+  color: var(--text-muted);
+}
+.auth-links a {
+  font-weight: 600;
+  text-decoration: underline;
+}
