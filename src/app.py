@@ -22,6 +22,7 @@ def create_app(config_name="development"):
         return {"lang": session.get("lang", "en")}
 
     register_blueprints(app)
+    import models.cancellation_subscribers  # registers FR-9 Observer subscribers
     return app
 
 
