@@ -6,5 +6,11 @@
    — {% if doctor.avg_rating is not none %}{{ '%.1f'|format(doctor.avg_rating) }} / 5{% else %}{{ t('no_ratings') }}{% endif %}</p>
 <p>{{ doctor.bio }}</p>
 
+<form method="get" action="{{ url_for('doctor_search.view_profile', doctor_id=doctor_id) }}">
+    <label for="date">Date</label>
+    <input type="date" id="date" name="date" value="{{ day }}">
+    <button type="submit">Show slots</button>
+</form>
+
 {% include "patient/_slot_grid.html" %}
 {% endblock %}
