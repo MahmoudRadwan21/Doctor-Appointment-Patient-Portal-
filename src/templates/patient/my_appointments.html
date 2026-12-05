@@ -1,3 +1,81 @@
-{% extends 'base.html' %}{% block title %}My appointments{% endblock %}{% block content %}
-<section class="card"><h1>My appointments</h1><p><a href="{{ url_for('medical_history.mine') }}">My medical history</a></p>
-{% if appointments %}<table><thead><tr><th>Appointment</th><th>Doctor</th><th>Date</th><th>Status</th><th>Action</th></tr></thead><tbody>{% for a in appointments %}<tr><td>#{{ a.appointment_id }}</td><td>{{ a.doctor_name }}</td><td>{{ a.start_time.strftime('%Y-%m-%d %H:%M') }}</td><td>{{ a.status }}</td><td>{% if a.status=='Scheduled' and a.start_time>now %}<form method="post" action="{{ url_for('appointment.cancel',appointment_id=a.appointment_id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-danger">Cancel</button></form>{% else %}—{% endif %}</td></tr>{% endfor %}</tbody></table>{% else %}<p>No appointments found.</p>{% endif %}</section>{% endblock %}
+{% extends 'base.html' %}
+
+{% block title %}
+    My appointments
+{% endblock %}
+
+{% block content %}
+
+<section class="card">
+
+    <h1>My appointments</h1>
+
+    <p>
+        <a href="{{ url_for('medical_history.mine') }}">
+            My medical history
+        </a>
+    </p>
+
+    {% if appointments %}
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Appointment</th>
+                    <th>Doctor</th>
+                    <th>Date</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for a in appointments %}
+                    <tr>
+
+                        <td>#{{ a.appointment_id }}</td>
+
+                        <td>{{ a.doctor_name }}</td>
+
+                        <td>
+                            {{ a.start_time.strftime('%Y-%m-%d %H:%M') }}
+                        </td>
+
+                        <td>{{ a.status }}</td>
+
+                        <td>
+                            {% if a.status=='Scheduled' and a.start_time>now %}
+
+                                <form method="post" action="{{ url_for('appointment.cancel', appointment_id=a.appointment_id) }}">
+
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                                    <button class="btn btn-danger">
+                                        Cancel
+                                    </button>
+
+                                </form>
+
+                            {% else %}
+
+                                —
+
+                            {% endif %}
+                        </td>
+
+                    </tr>
+                {% endfor %}
+            </tbody>
+
+        </table>
+
+    {% else %}
+
+        <p>No appointments found.</p>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}
