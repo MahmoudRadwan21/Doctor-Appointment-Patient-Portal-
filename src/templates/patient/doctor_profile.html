@@ -1,38 +1,10 @@
 {% extends "base.html" %}
 {% block content %}
-<a href="{{ url_for('doctors.search') }}">&lt; {{ t('back') }}</a>
+<a href="{{ url_for('doctor_search.search') }}">&lt; {{ t('back') }}</a>
 <h1>{{ doctor.full_name }}</h1>
 <p>{{ doctor.name_ar if lang == 'ar' else doctor.name_en }}
    — {% if doctor.avg_rating is not none %}{{ '%.1f'|format(doctor.avg_rating) }} / 5{% else %}{{ t('no_ratings') }}{% endif %}</p>
 <p>{{ doctor.bio }}</p>
 
-<h2>{{ day.strftime('%A, %d %b %Y') }}</h2>
-<a href="?date={{ prev_day.isoformat() }}">◀</a>
-<a href="?date={{ next_day.isoformat() }}">▶</a>
-
-<form method="post" action="{{ url_for('appointments.book') }}">   <!-- member 1's route -->
-  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-  <div class="slot-grid">
-    {% for s in slots %}
-      {% if s.status == 'Available' %}
-        <label class="slot available">
-          <input type="radio" name="slot_id" value="{{ s.slot_id }}" required>
-          {{ s.start_time.strftime('%H:%M') }} – {{ s.end_time.strftime('%H:%M') }} · {{ t('available') }}
-        </label>
-      {% elif s.status == 'Booked' %}
-        <div class="slot booked">{{ s.start_time.strftime('%H:%M') }} – {{ s.end_time.strftime('%H:%M') }} · {{ t('booked') }}</div>
-      {% else %}
-        <div class="slot blocked">{{ s.start_time.strftime('%H:%M') }} – {{ s.end_time.strftime('%H:%M') }} · {{ t('unavailable') }}</div>
-      {% endif %}
-    {% else %}
-      <p>{{ t('no_slots') }}</p>
-    {% endfor %}
-  </div>
-
-  <label>{{ t('appointment_type') }} *</label>
-  <label><input type="radio" name="type" value="In-person" checked> {{ t('in_person') }}</label>
-  <label><input type="radio" name="type" value="Online"> {{ t('online') }}</label>
-  <label>{{ t('reason') }}<textarea name="reason" maxlength="500"></textarea></label>
-  <button type="submit">{{ t('confirm_booking') }}</button>
-</form>
+{% include "patient/_slot_grid.html" %}
 {% endblock %}

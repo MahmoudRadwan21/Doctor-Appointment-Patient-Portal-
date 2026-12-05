@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block content %}
 <h1>{{ t('find_doctor') }}</h1>
-<form method="get" action="{{ url_for('doctors.search') }}">
+<form method="get" action="{{ url_for('doctor_search.search') }}">
   <label for="sp">{{ t('specialty') }} *</label>
   <select id="sp" name="specialty_id" required>
     {% for s in specialties %}
@@ -22,7 +22,7 @@
         <p>{% if d.avg_rating is not none %}{{ '★' * (d.avg_rating|round|int) }}{{ '☆' * (5 - (d.avg_rating|round|int)) }} {{ '%.1f'|format(d.avg_rating) }} / 5
            {% else %}{{ t('no_ratings') }}{% endif %}</p>
         <p>{{ (d.bio or '').split('.')[0] }}</p>
-        <a class="btn" href="{{ url_for('doctors.view_profile', doctor_id=d.doctor_id) }}">{{ t('view_profile') }}</a>
+        <a class="btn" href="{{ url_for('doctor_search.view_profile', doctor_id=d.doctor_id) }}">{{ t('view_profile') }}</a>
       </div>
       {% endfor %}
     </div>

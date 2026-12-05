@@ -1,11 +1,11 @@
-from datetime import date, datetime, timedelta
+from datetime import date, datetime
 from flask import Blueprint, render_template, request, session, abort
-from utils.auth import role_required          # member 2's @role_required decorator
+from utils.decorators import role_required
 from models.specialty import Specialty
 from models.doctor import Doctor
 from models.slot import Slot
 
-bp = Blueprint("doctors", __name__)
+bp = Blueprint("doctor_search", __name__)
 
 
 @bp.route("/doctors")
@@ -35,7 +35,7 @@ def view_profile(doctor_id):
         day = datetime.strptime(request.args.get("date", ""), "%Y-%m-%d").date()
     except ValueError:
         day = date.today()
-    slots = Slot.find_available(doctor_id, day.isoformat())
-    return render_template("patient/doctor_profile.html", doctor=doctor, slots=slots,
-                           day=day, prev_day=day - timedelta(days=1),
-                           next_day=day + timedelta(days=1), lang=session.get("lang", "en"))
+    slots = Slot.find_available(doctor_id, day)      # takes the date object itself
+    return render_template("patient/doctor_profile.html", doctor=doctor,
+                           doctor_id=doctor_id, slots=slots,
+                           day=day, date=day, lang=session.get("lang", "en"))
