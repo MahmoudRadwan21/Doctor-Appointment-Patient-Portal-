@@ -1,72 +1,82 @@
--- Demo data. Run AFTER schema.sql, once.
+-- Demo data. Safe to run more than once: every row is added only if it is not there yet.
+-- Run AFTER schema.sql.
 -- Passwords:  admin@clinic.com = Admin@123 | doctors + receptionist = Staff@123 | patients = Patient@123
 USE ClinicDB;
 GO
 
-IF NOT EXISTS (SELECT 1 FROM specialties)
-BEGIN
-    INSERT INTO specialties (name_en, name_ar) VALUES
-        (N'Cardiology',   N'القلب'),
-        (N'Dermatology',  N'الجلدية'),
-        (N'ENT',          N'الأنف والأذن والحنجرة'),
-        (N'Neurology',    N'المخ والأعصاب'),
-        (N'Orthopedics',  N'العظام'),
-        (N'Pediatrics',   N'الأطفال'),
-        (N'Psychiatry',   N'الطب النفسي'),
-        (N'Ophthalmology',N'العيون');
-END
+INSERT INTO specialties (name_en, name_ar)
+SELECT v.en, v.ar
+FROM (VALUES
+    (N'Cardiology',    N'القلب'),
+    (N'Dermatology',   N'الجلدية'),
+    (N'ENT',           N'الأنف والأذن والحنجرة'),
+    (N'Neurology',     N'المخ والأعصاب'),
+    (N'Orthopedics',   N'العظام'),
+    (N'Pediatrics',    N'الأطفال'),
+    (N'Psychiatry',    N'الطب النفسي'),
+    (N'Ophthalmology', N'العيون')
+) AS v(en, ar)
+WHERE NOT EXISTS (SELECT 1 FROM specialties s WHERE s.name_en = v.en OR s.name_ar = v.ar);
 GO
 
-IF NOT EXISTS (SELECT 1 FROM users)
-BEGIN
-    INSERT INTO users (full_name, email, password_hash, role) VALUES
-        (N'System Admin',     'admin@clinic.com',     'scrypt:32768:8:1$uH9cBohJlne3tluB$6b168f659c6a6fd8dd63a9e1d09f8e148f6a7ab7679c6edd6fcd3e0ca73b13da6eb373a3ab167585f10573f6bc4ebe18dcb93f061560cce1e15f31dba49dee10',   'admin'),
-        (N'Reception Desk',   'reception@clinic.com', 'scrypt:32768:8:1$Q6w3P0ZzlBOMqAIY$69a1592675fe2ca78a88ef829410e6c8b3216095267d63704ce3be4a6de84862a0ea0130a366f9289db8a3b247af57d69b7d621c4cac6eb446fd6431b8392a10',   'receptionist'),
-        (N'Dr. Ahmed Hassan', 'ahmed@clinic.com',     'scrypt:32768:8:1$Q6w3P0ZzlBOMqAIY$69a1592675fe2ca78a88ef829410e6c8b3216095267d63704ce3be4a6de84862a0ea0130a366f9289db8a3b247af57d69b7d621c4cac6eb446fd6431b8392a10',   'doctor'),
-        (N'Dr. Mona Samir',   'mona@clinic.com',      'scrypt:32768:8:1$Q6w3P0ZzlBOMqAIY$69a1592675fe2ca78a88ef829410e6c8b3216095267d63704ce3be4a6de84862a0ea0130a366f9289db8a3b247af57d69b7d621c4cac6eb446fd6431b8392a10',   'doctor'),
-        (N'Dr. Laila Nabil',  'laila@clinic.com',     'scrypt:32768:8:1$Q6w3P0ZzlBOMqAIY$69a1592675fe2ca78a88ef829410e6c8b3216095267d63704ce3be4a6de84862a0ea0130a366f9289db8a3b247af57d69b7d621c4cac6eb446fd6431b8392a10',   'doctor'),
-        (N'Dr. Omar Fathy',   'omar@clinic.com',      'scrypt:32768:8:1$Q6w3P0ZzlBOMqAIY$69a1592675fe2ca78a88ef829410e6c8b3216095267d63704ce3be4a6de84862a0ea0130a366f9289db8a3b247af57d69b7d621c4cac6eb446fd6431b8392a10',   'doctor'),
-        (N'Sara Ali',         'sara@clinic.com',      'scrypt:32768:8:1$IDAap3Iddn0Ki0KA$884333d9ab2bef0974f37fbec773ba31f67f9604cfd705c48022e0637ecf458031490e20e91fe35e6f348162c0c1fb10e114a9b9744e8bf574904e6f2901ec3d', 'patient'),
-        (N'Omar Nabil',       'omarn@clinic.com',     'scrypt:32768:8:1$IDAap3Iddn0Ki0KA$884333d9ab2bef0974f37fbec773ba31f67f9604cfd705c48022e0637ecf458031490e20e91fe35e6f348162c0c1fb10e114a9b9744e8bf574904e6f2901ec3d', 'patient');
-
-    INSERT INTO doctors (user_id, specialty_id, bio)
-    SELECT u.user_id, s.specialty_id, d.bio
-    FROM (VALUES
-        ('ahmed@clinic.com', 'Cardiology',  N'Consultant cardiologist, 12 years of experience in heart failure.'),
-        ('mona@clinic.com',  'Cardiology',  N'Specialist in echocardiography and preventive cardiology.'),
-        ('laila@clinic.com', 'Dermatology', N'Skin diseases, acne and laser treatment.'),
-        ('omar@clinic.com',  'Pediatrics',  N'Child health, vaccination and growth follow-up.')
-    ) AS d(email, specialty, bio)
-    JOIN users u ON u.email = d.email
-    JOIN specialties s ON s.name_en = d.specialty;
-
-    INSERT INTO patients (user_id, phone, date_of_birth, gender, consent_at)
-    SELECT user_id, '+20 100 000 0001', '1992-03-14', 'Female', SYSDATETIME() FROM users WHERE email = 'sara@clinic.com';
-    INSERT INTO patients (user_id, phone, date_of_birth, gender, consent_at)
-    SELECT user_id, '+20 100 000 0002', '1985-07-02', 'Male', SYSDATETIME() FROM users WHERE email = 'omarn@clinic.com';
-END
+INSERT INTO users (full_name, email, password_hash, role)
+SELECT v.full_name, v.email, v.pw, v.role
+FROM (VALUES
+    (N'System Admin',     N'admin@clinic.com',     N'scrypt:32768:8:1$yWeeQZVJE3rLOKc0$0ae51b481304a2066fea182b4333b480cadcb4ce8cbd5648ccbaa8eb79a36c925d5180e7e3cb4bda49da787f5b142d6c331623fe6ae1eb11d05014226009fdb0',   N'admin'),
+    (N'Reception Desk',   N'reception@clinic.com', N'scrypt:32768:8:1$nT9gWtdBfrkxOjC1$ef9d0c6ed9b81e8e1a18515a1fa1c14c3ef8981f4ab34af6d053b0438404534e931af1f4b9e39f4f74d19e8e41e236e64132d5b49c7fcdc5dbf8871620061df1',   N'receptionist'),
+    (N'Dr. Ahmed Hassan', N'ahmed@clinic.com',     N'scrypt:32768:8:1$nT9gWtdBfrkxOjC1$ef9d0c6ed9b81e8e1a18515a1fa1c14c3ef8981f4ab34af6d053b0438404534e931af1f4b9e39f4f74d19e8e41e236e64132d5b49c7fcdc5dbf8871620061df1',   N'doctor'),
+    (N'Dr. Mona Samir',   N'mona@clinic.com',      N'scrypt:32768:8:1$nT9gWtdBfrkxOjC1$ef9d0c6ed9b81e8e1a18515a1fa1c14c3ef8981f4ab34af6d053b0438404534e931af1f4b9e39f4f74d19e8e41e236e64132d5b49c7fcdc5dbf8871620061df1',   N'doctor'),
+    (N'Dr. Laila Nabil',  N'laila@clinic.com',     N'scrypt:32768:8:1$nT9gWtdBfrkxOjC1$ef9d0c6ed9b81e8e1a18515a1fa1c14c3ef8981f4ab34af6d053b0438404534e931af1f4b9e39f4f74d19e8e41e236e64132d5b49c7fcdc5dbf8871620061df1',   N'doctor'),
+    (N'Dr. Omar Fathy',   N'omar@clinic.com',      N'scrypt:32768:8:1$nT9gWtdBfrkxOjC1$ef9d0c6ed9b81e8e1a18515a1fa1c14c3ef8981f4ab34af6d053b0438404534e931af1f4b9e39f4f74d19e8e41e236e64132d5b49c7fcdc5dbf8871620061df1',   N'doctor'),
+    (N'Sara Ali',         N'sara@clinic.com',      N'scrypt:32768:8:1$lY9GltWA9wS6l7Js$507b4894ed237e7725b625c2bbda316ab0cddb121c31ab7d8c905dcd3c0d118e9fcc1f6e9cc15257abc03e986cd6db85689701c86c477615363dc0520422476a', N'patient'),
+    (N'Omar Nabil',       N'omarn@clinic.com',     N'scrypt:32768:8:1$lY9GltWA9wS6l7Js$507b4894ed237e7725b625c2bbda316ab0cddb121c31ab7d8c905dcd3c0d118e9fcc1f6e9cc15257abc03e986cd6db85689701c86c477615363dc0520422476a', N'patient')
+) AS v(full_name, email, pw, role)
+WHERE NOT EXISTS (SELECT 1 FROM users u WHERE u.email = v.email);
 GO
 
--- 30-minute slots, 09:00 to 17:00, for the next 3 days, for every doctor
-IF NOT EXISTS (SELECT 1 FROM slots)
+INSERT INTO doctors (user_id, specialty_id, bio)
+SELECT u.user_id, s.specialty_id, d.bio
+FROM (VALUES
+    (N'ahmed@clinic.com', N'Cardiology',  N'Consultant cardiologist, 12 years of experience in heart failure.'),
+    (N'mona@clinic.com',  N'Cardiology',  N'Specialist in echocardiography and preventive cardiology.'),
+    (N'laila@clinic.com', N'Dermatology', N'Skin diseases, acne and laser treatment.'),
+    (N'omar@clinic.com',  N'Pediatrics',  N'Child health, vaccination and growth follow-up.')
+) AS d(email, specialty, bio)
+JOIN users u ON u.email = d.email
+JOIN specialties s ON s.name_en = d.specialty
+WHERE NOT EXISTS (SELECT 1 FROM doctors x WHERE x.user_id = u.user_id);
+GO
+
+INSERT INTO patients (user_id, phone, date_of_birth, gender, consent_at)
+SELECT u.user_id, p.phone, p.dob, p.gender, SYSDATETIME()
+FROM (VALUES
+    (N'sara@clinic.com',  N'+20 100 000 0001', CAST('1992-03-14' AS DATE), N'Female'),
+    (N'omarn@clinic.com', N'+20 100 000 0002', CAST('1985-07-02' AS DATE), N'Male')
+) AS p(email, phone, dob, gender)
+JOIN users u ON u.email = p.email
+WHERE NOT EXISTS (SELECT 1 FROM patients x WHERE x.user_id = u.user_id);
+GO
+
+-- 30-minute slots, 09:00 to 17:00, for the next 3 days, for every doctor (skips slots that already exist)
+DECLARE @day INT = 1;
+DECLARE @t DATETIME2;
+DECLARE @end DATETIME2;
+WHILE @day <= 3
 BEGIN
-    DECLARE @day INT = 1;
-    DECLARE @t DATETIME2;
-    DECLARE @end DATETIME2;
-    WHILE @day <= 3
+    SET @t = DATEADD(HOUR, 9, CAST(CAST(DATEADD(DAY, @day, GETDATE()) AS DATE) AS DATETIME2));
+    SET @end = DATEADD(HOUR, 17, CAST(CAST(DATEADD(DAY, @day, GETDATE()) AS DATE) AS DATETIME2));
+    WHILE @t < @end
     BEGIN
-        SET @t = DATEADD(HOUR, 9, CAST(CAST(DATEADD(DAY, @day, GETDATE()) AS DATE) AS DATETIME2));
-        SET @end = DATEADD(HOUR, 17, CAST(CAST(DATEADD(DAY, @day, GETDATE()) AS DATE) AS DATETIME2));
-        WHILE @t < @end
-        BEGIN
-            INSERT INTO slots (doctor_id, start_time, end_time)
-            SELECT user_id, @t, DATEADD(MINUTE, 30, @t) FROM doctors;
-            SET @t = DATEADD(MINUTE, 30, @t);
-        END
-        SET @day = @day + 1;
+        INSERT INTO slots (doctor_id, start_time, end_time)
+        SELECT d.user_id, @t, DATEADD(MINUTE, 30, @t)
+        FROM doctors d
+        WHERE NOT EXISTS (SELECT 1 FROM slots s WHERE s.doctor_id = d.user_id AND s.start_time = @t);
+        SET @t = DATEADD(MINUTE, 30, @t);
     END
+    SET @day = @day + 1;
 END
 GO
 
 SELECT role, COUNT(*) AS n FROM users GROUP BY role;
-SELECT COUNT(*) AS slots_created FROM slots;
+SELECT COUNT(*) AS slots_total FROM slots;
+SELECT u.email, u.role FROM users u ORDER BY u.user_id;
