@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block title %}My patients{% endblock %}
+{% block content %}
+<section class="card">
+  <h1>My patients</h1>
+  {% if patients %}
+  <table>
+    <tr><th>Patient</th><th>Medical history</th></tr>
+    {% for patient in patients %}
+    <tr>
+      <td>{{ patient.full_name }}</td>
+      <td><a href="{{ url_for('medical_history.doctor_view', patient_id=patient.user_id) }}">View</a></td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <p class="muted">No patients yet.</p>
+  {% endif %}
+</section>
+{% endblock %}
