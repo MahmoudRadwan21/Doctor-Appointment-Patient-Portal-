@@ -1,4 +1,3 @@
-# Admin pages: dashboard (target of ROLE_HOME) + FR-2 staff creation.
 from flask import Blueprint, render_template, request, session, flash, redirect, url_for
 from utils.decorators import role_required
 from models.activity_logger import ActivityLogger

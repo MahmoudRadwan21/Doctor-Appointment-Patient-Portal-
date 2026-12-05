@@ -1,1 +1,39 @@
-{% extends 'base.html' %}{% block title %}Late cancellation warning{% endblock %}{% block content %}<section class="card"><h1>Late cancellation warning</h1><p>This appointment starts in less than 24 hours. Are you sure you want to cancel it?</p><p>#{{ appointment.appointment_id }} — {{ appointment.start_time }}</p><form method="post" action="{{ url_for('appointment.cancel',appointment_id=appointment.appointment_id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="confirmed" value="true"><button class="btn btn-danger">Confirm cancellation</button></form><a href="{{ url_for('appointment.my_appointments') }}">Do not cancel</a></section>{% endblock %}
+{% extends 'base.html' %}
+
+{% block title %}
+    Late cancellation warning
+{% endblock %}
+
+{% block content %}
+<section class="card">
+
+    <h1>Late cancellation warning</h1>
+
+    <p>
+        This appointment starts in less than 24 hours.
+        Are you sure you want to cancel it?
+    </p>
+
+    <p>
+        #{{ appointment.appointment_id }} —
+        {{ appointment.start_time }}
+    </p>
+
+    <form method="post" action="{{ url_for('appointment.cancel', appointment_id=appointment.appointment_id) }}">
+
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <input type="hidden" name="confirmed" value="true">
+
+        <button class="btn btn-danger">
+            Confirm cancellation
+        </button>
+
+    </form>
+
+    <a href="{{ url_for('appointment.my_appointments') }}">
+        Do not cancel
+    </a>
+
+</section>
+{% endblock %}
