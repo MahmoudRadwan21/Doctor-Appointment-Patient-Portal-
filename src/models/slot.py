@@ -84,8 +84,3 @@ class Slot:
     def mark_booked(cursor, slot_id):
         cursor.execute(
             "UPDATE slots SET status = 'Booked' WHERE slot_id = ?", (slot_id,))
-
-    @staticmethod
-    def release_booked(cursor, slot_id):
-        cursor.execute("UPDATE slots SET status='Available' WHERE slot_id=? AND status='Booked'", (slot_id,))
-        return cursor.rowcount == 1
