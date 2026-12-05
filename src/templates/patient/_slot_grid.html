@@ -1,0 +1,33 @@
+<h2>Slots on {{ day }}</h2>
+{% if slots %}
+<form method="post" action="{{ url_for('appointment.book') }}" id="booking-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="doctor_id" value="{{ doctor_id }}">
+    <input type="hidden" name="date" value="{{ day }}">
+
+    <fieldset>
+        <legend>Choose a time</legend>
+        {% for slot in slots %}
+        <label class="status-{{ slot.status|lower }}">
+            <input type="radio" name="slot_id" value="{{ slot.slot_id }}" required
+                   {% if slot.status != "Available" %}disabled{% endif %}>
+            {{ slot.start_time.strftime("%H:%M") }} ({{ slot.status }})
+        </label>
+        {% endfor %}
+    </fieldset>
+
+    <label for="type">Appointment type</label>
+    <select id="type" name="type">
+        <option value="In-person">In-person</option>
+        <option value="Online">Online</option>
+    </select>
+
+    <label for="reason">Reason (optional)</label>
+    <textarea id="reason" name="reason" maxlength="500"></textarea>
+
+    <button type="submit">Confirm booking</button>
+</form>
+<script src="{{ url_for('static', filename='js/booking.js') }}"></script>
+{% else %}
+<p>No slots for this day.</p>
+{% endif %}

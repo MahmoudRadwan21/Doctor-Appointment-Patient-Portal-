@@ -1,0 +1,26 @@
+TEXTS = {
+    "en": {
+        "find_doctor": "Find a doctor", "dashboard": "Dashboard", "specialty": "Specialty", "search": "Search",
+        "doctors_found": "doctors found", "no_ratings": "No ratings yet",
+        "view_profile": "View profile", "no_doctors": "No doctors found for this specialty.",
+        "back": "Back to search results", "available": "Available", "booked": "Booked",
+        "unavailable": "Unavailable", "no_slots": "No slots for this day.",
+        "appointment_type": "Appointment type", "in_person": "In-person",
+        "online": "Online (video)", "reason": "Reason for visit",
+        "confirm_booking": "Confirm booking", "create_staff": "Create staff account",
+        "full_name": "Full name", "role": "Role", "doctor": "Doctor",
+        "receptionist": "Receptionist", "create": "Create",
+    },
+    "ar": {
+        "find_doctor": "ابحث عن طبيب", "dashboard": "لوحة التحكم", "specialty": "التخصص", "search": "بحث",
+        "doctors_found": "طبيب", "no_ratings": "لا توجد تقييمات بعد",
+        "view_profile": "عرض الملف الشخصي", "no_doctors": "لا يوجد أطباء في هذا التخصص.",
+        "back": "العودة إلى نتائج البحث", "available": "متاح", "booked": "محجوز",
+        "unavailable": "غير متاح", "no_slots": "لا توجد مواعيد في هذا اليوم.",
+        "appointment_type": "نوع الموعد", "in_person": "حضوري",
+        "online": "أونلاين (فيديو)", "reason": "سبب الزيارة",
+        "confirm_booking": "تأكيد الحجز", "create_staff": "إنشاء حساب موظف",
+        "full_name": "الاسم الكامل", "role": "الدور", "doctor": "طبيب",
+        "receptionist": "موظف استقبال", "create": "إنشاء",
+    },
+}

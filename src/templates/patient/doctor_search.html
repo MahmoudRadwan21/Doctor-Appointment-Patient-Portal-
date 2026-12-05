@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ t('find_doctor') }}</h1>
+<form method="get" action="{{ url_for('doctor_search.search') }}">
+  <label for="sp">{{ t('specialty') }} *</label>
+  <select id="sp" name="specialty_id" required>
+    {% for s in specialties %}
+      <option value="{{ s.specialty_id }}" {{ 'selected' if s.specialty_id == specialty_id }}>{{ s.name }}</option>
+    {% endfor %}
+  </select>
+  <button type="submit">{{ t('search') }}</button>
+</form>
+
+{% if searched %}
+  {% if doctors %}
+    <p>{{ doctors|length }} {{ t('doctors_found') }} <span class="chip">{{ selected }}</span></p>
+    <div class="cards">
+      {% for d in doctors %}
+      <div class="card">
+        <h3>{{ d.full_name }}</h3>
+        <p>{{ d.name_ar if lang == 'ar' else d.name_en }}</p>
+        <p>{% if d.avg_rating is not none %}{{ '★' * (d.avg_rating|round|int) }}{{ '☆' * (5 - (d.avg_rating|round|int)) }} {{ '%.1f'|format(d.avg_rating) }} / 5
+           {% else %}{{ t('no_ratings') }}{% endif %}</p>
+        <p>{{ (d.bio or '').split('.')[0] }}</p>
+        <a class="btn" href="{{ url_for('doctor_search.view_profile', doctor_id=d.doctor_id) }}">{{ t('view_profile') }}</a>
+      </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p><strong>{{ t('no_doctors') }}</strong></p>
+  {% endif %}
+{% endif %}
+{% endblock %}

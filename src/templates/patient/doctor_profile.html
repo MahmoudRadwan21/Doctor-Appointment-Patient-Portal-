@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block content %}
+<a href="{{ url_for('doctor_search.search') }}">&lt; {{ t('back') }}</a>
+<h1>{{ doctor.full_name }}</h1>
+<p>{{ doctor.name_ar if lang == 'ar' else doctor.name_en }}
+   — {% if doctor.avg_rating is not none %}{{ '%.1f'|format(doctor.avg_rating) }} / 5{% else %}{{ t('no_ratings') }}{% endif %}</p>
+<p>{{ doctor.bio }}</p>
+
+{% include "patient/_slot_grid.html" %}
+{% endblock %}
