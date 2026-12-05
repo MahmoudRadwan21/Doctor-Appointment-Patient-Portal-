@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ t('create_staff') }}</h1>
+<form method="post">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label>{{ t('full_name') }} * <input name="full_name" value="{{ form.get('full_name','') }}" required></label>
+  <label>Email * <input type="email" name="email" value="{{ form.get('email','') }}" required></label>
+  <label>{{ t('role') }} *
+    <select name="role" id="role">
+      <option value="doctor">{{ t('doctor') }}</option>
+      <option value="receptionist">{{ t('receptionist') }}</option>
+    </select></label>
+  <div id="doctor-fields">
+    <label>{{ t('specialty') }}
+      <select name="specialty_id">
+        {% for s in specialties %}<option value="{{ s.specialty_id }}">{{ s.name }}</option>{% endfor %}
+      </select></label>
+    <label>Bio <textarea name="bio" maxlength="1000"></textarea></label>
+  </div>
+  <button type="submit">{{ t('create') }}</button>
+</form>
+<script>
+  const r = document.getElementById('role'), box = document.getElementById('doctor-fields');
+  const toggle = () => box.style.display = r.value === 'doctor' ? '' : 'none';
+  r.addEventListener('change', toggle); toggle();
+</script>
+{% endblock %}
