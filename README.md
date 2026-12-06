@@ -26,13 +26,20 @@ Built with Python, Flask, Jinja2, SQL Server and pyodbc, following the MVC patte
 - Doctor schedule management (add and view time slots)
 - Admin dashboard and staff account creation
 - English and Arabic interface
-
 ## Project Structure
 
-- `src/` application code (`models/`, `controllers/`, `templates/`, `static/`, `utils/`)
-- `tests/` automated tests
-- `deployment/` database scripts (`schema.sql`, `seed.sql`)
-- `docs/` project documents
+├── src/
+│   ├── models/        data access and business logic
+│   ├── controllers/   Flask blueprints (routes)
+│   ├── templates/     Jinja2 pages
+│   ├── static/        CSS and JavaScript
+│   └── utils/         CSRF, role checks, translations
+├── tests/             automated tests
+├── deployment/        schema.sql, seed.sql
+├── docs/              SRS, design and phase reports
+├── requirements.txt
+└── .env.example
+
 
 ## Setup (Windows)
 
