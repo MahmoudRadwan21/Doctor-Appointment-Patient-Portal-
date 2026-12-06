@@ -27,7 +27,10 @@ Built with Python, Flask, Jinja2, SQL Server and pyodbc, following the MVC patte
 - Admin dashboard and staff account creation
 - English and Arabic interface
 ## Project Structure
+## Project Structure
 
+```
+.
 ├── src/
 │   ├── models/        data access and business logic
 │   ├── controllers/   Flask blueprints (routes)
@@ -39,8 +42,7 @@ Built with Python, Flask, Jinja2, SQL Server and pyodbc, following the MVC patte
 ├── docs/              SRS, design and phase reports
 ├── requirements.txt
 └── .env.example
-
-
+```
 ## Setup (Windows)
 
 Requirements: Python 3.11, SQL Server, SQL Server Management Studio and ODBC Driver 18 for SQL Server.
