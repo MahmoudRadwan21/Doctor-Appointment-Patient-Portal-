@@ -2,7 +2,7 @@ import importlib
 import os
 import pkgutil
 
-from flask import Flask, session
+from flask import Flask, redirect, request, session, url_for
 
 from config import config_by_name
 from utils.csrf import check_csrf, get_token
@@ -14,6 +14,26 @@ def create_app(config_name="development"):
     app.config.from_object(config_by_name[config_name])
 
     app.before_request(check_csrf)
+
+    @app.before_request
+    def enforce_password_change():
+        if "user_id" not in session or not session.get("must_change_password"):
+            return None
+        allowed = {"auth.change_password", "auth.logout", "language.switch", "static"}
+        if request.endpoint in allowed:
+            return None
+        return redirect(url_for("auth.change_password"))
+
+    @app.after_request
+    def set_security_headers(response):
+        response.headers.setdefault("X-Content-Type-Options", "nosniff")
+        response.headers.setdefault("X-Frame-Options", "DENY")
+        response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+        if request.endpoint == "auth.reset_password":
+            response.headers["Referrer-Policy"] = "no-referrer"
+            response.headers["Cache-Control"] = "no-store"
+        return response
+
     app.jinja_env.globals["csrf_token"] = get_token
     app.jinja_env.globals["t"] = t
 
@@ -45,4 +65,7 @@ def register_blueprints(app):
 
 
 if __name__ == "__main__":
-    create_app("development").run(use_reloader=False)
+    env = os.getenv("FLASK_ENV", "development")
+    host = os.getenv("FLASK_HOST", "127.0.0.1")
+    port = int(os.getenv("FLASK_PORT", "5000"))
+    create_app(env).run(host=host, port=port, use_reloader=False)

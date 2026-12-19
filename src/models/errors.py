@@ -16,3 +16,7 @@ class MedicalHistoryAccessError(Exception):
 
 class ConsultationError(Exception):
     pass
+
+
+class InvalidResetTokenError(Exception):
+    pass

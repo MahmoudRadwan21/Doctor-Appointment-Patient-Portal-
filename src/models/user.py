@@ -10,6 +10,7 @@ from models.activity_logger import ActivityLogger
 MIN_PASSWORD_LENGTH = 8
 LOCK_SECONDS = {4: 10, 5: 30, 6: 60}
 MAX_LOCK_SECONDS = 300
+ALLOWED_LANGUAGES = ("en", "ar")
 
 
 class InvalidCredentialsError(Exception):
@@ -54,6 +55,25 @@ class User:
             (email.strip().lower(),),
         )
         return rows[0] if rows else None
+
+    @staticmethod
+    def find_by_id(user_id):
+        rows = db.query(
+            "SELECT user_id, full_name, email, password_hash, role, preferred_language, "
+            "failed_attempts, locked_until, must_change_password, is_active "
+            "FROM users WHERE user_id = ?",
+            (user_id,),
+        )
+        return rows[0] if rows else None
+
+    @staticmethod
+    def set_preferred_language(user_id, lang):
+        if lang not in ALLOWED_LANGUAGES:
+            raise ValueError(f"Unsupported language: {lang}")
+        db.execute(
+            "UPDATE users SET preferred_language = ? WHERE user_id = ?",
+            (lang, user_id),
+        )
 
     @staticmethod
     def create(cursor, full_name, email, password, role, must_change_password=False):
