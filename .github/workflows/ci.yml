@@ -22,7 +22,7 @@ jobs:
           --health-cmd "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P 'ClinicCI!2026Strong' -C -Q 'SELECT 1' || /opt/mssql-tools/bin/sqlcmd -S localhost -U sa -P 'ClinicCI!2026Strong' -Q 'SELECT 1' || exit 1"
           --health-interval 10s
           --health-timeout 5s
-          --health-retries 20
+          --health-retries 40
 
     env:
       SECRET_KEY: "ci-only-test-secret-key"
@@ -55,7 +55,7 @@ jobs:
       - name: Initialize ClinicDB schema and seed data
         run: |
           /opt/mssql-tools18/bin/sqlcmd -S 127.0.0.1,1433 -U sa -P "ClinicCI!2026Strong" -C -b -i deployment/schema.sql
-          /opt/mssql-tools18/bin/sqlcmd -S 127.0.0.1,1433 -U sa -P "ClinicCI!2026Strong" -C -b -i deployment/seed.sql
+          /opt/mssql-tools18/bin/sqlcmd -S 127.0.0.1,1433 -U sa -P "ClinicCI!2026Strong" -C -b -d ClinicDB -i deployment/seed.sql
 
       - name: Run automated pytest suite
         run: |
