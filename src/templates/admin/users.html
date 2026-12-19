@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}{{ t('manage_users') }}{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('admin.dashboard') }}">{{ t('back_to_dashboard') }}</a></p>
+<h1>{{ t('manage_users') }}</h1>
+<form method="get" action="{{ url_for('admin.list_users') }}">
+  <label>{{ t('users_col_role') }}
+    <select name="role">
+      <option value="">{{ t('users_all_roles') }}</option>
+      {% for r in ('patient', 'doctor', 'receptionist', 'admin') %}
+        <option value="{{ r }}" {{ 'selected' if r == role }}>{{ r }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>{{ t('log_filter_user') }}
+    <input type="text" name="q" value="{{ q }}" placeholder="{{ t('users_search_placeholder') }}">
+  </label>
+  <button type="submit">{{ t('filter') }}</button>
+</form>
+
+{% if users %}
+<table>
+  <thead>
+    <tr>
+      <th>{{ t('users_col_name') }}</th>
+      <th>{{ t('users_col_email') }}</th>
+      <th>{{ t('users_col_role') }}</th>
+      <th>{{ t('user_status') }}</th>
+      <th>{{ t('log_filter_action') }}</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for u in users %}
+    <tr>
+      <td>{{ u.full_name }}</td>
+      <td>{{ u.email }}</td>
+      <td>{{ u.role }}</td>
+      <td>{{ t('status_active') if u.is_active else t('status_inactive') }}</td>
+      <td>
+        {% if u.user_id != session.get('user_id') %}
+        <form method="post" action="{{ url_for('admin.set_user_status', user_id=u.user_id) }}" class="inline-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="is_active" value="{{ '0' if u.is_active else '1' }}">
+          <button type="submit">{{ t('btn_deactivate') if u.is_active else t('btn_activate') }}</button>
+        </form>
+        {% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p>{{ t('users_none_found') }}</p>
+{% endif %}
+{% endblock %}

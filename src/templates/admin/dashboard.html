@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block content %}
 <h1>{{ t('dashboard') }}</h1>
-<p><a class="btn" href="{{ url_for('admin.create_staff') }}">{{ t('create_staff') }}</a></p>
+<p><a class="btn" href="{{ url_for('admin.create_staff') }}">{{ t('create_staff') }}</a> <a class="btn" href="{{ url_for('admin.list_users') }}">{{ t('manage_users') }}</a></p>
 
 <h2>{{ t('admin_stats') }}</h2>
 <table>
@@ -36,8 +36,17 @@
 <form method="get">
   <label>{{ t('start_date') }} <input type="date" name="start" value="{{ start }}"></label>
   <label>{{ t('end_date') }} <input type="date" name="end" value="{{ end }}"></label>
+  <label>{{ t('log_filter_action') }}
+    <select name="action">
+      <option value="">{{ t('log_all_actions') }}</option>
+      {% for act in actions %}
+        <option value="{{ act }}" {{ 'selected' if act == action }}>{{ act }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>{{ t('log_filter_user') }} <input type="text" name="q" value="{{ user_query }}" placeholder="{{ t('users_search_placeholder') }}"></label>
   <button type="submit">{{ t('filter') }}</button>
-  <a class="btn" href="{{ url_for('admin.export_logs', start=start, end=end) }}">{{ t('export_csv') }}</a>
+  <a class="btn" href="{{ url_for('admin.export_logs', start=start or None, end=end or None, action=action or None, q=user_query or None) }}">{{ t('export_csv') }}</a>
 </form>
 <table>
   <thead>
