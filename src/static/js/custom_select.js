@@ -340,6 +340,7 @@
     function open() {
       if (select.disabled || isOpen) return;
       if (closeActive && closeActive !== close) closeActive();
+      document.dispatchEvent(new CustomEvent("ui:close-popovers", { detail: { except: close } }));
 
       isOpen = true;
       closeActive = close;
@@ -459,6 +460,12 @@
 
     document.addEventListener("mousedown", function (e) {
       if (isOpen && !wrap.contains(e.target) && !pop.contains(e.target)) {
+        close();
+      }
+    });
+
+    document.addEventListener("ui:close-popovers", function (e) {
+      if (isOpen && (!e.detail || e.detail.except !== close)) {
         close();
       }
     });
