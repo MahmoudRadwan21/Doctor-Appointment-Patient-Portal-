@@ -4,6 +4,18 @@ from models.notification_service import NotificationService
 
 
 EventPublisher.subscribe(
+    "appointment_booked", NotificationService.appointment_booked
+)
+EventPublisher.subscribe(
+    "appointment_booked",
+    lambda p: ActivityLogger.log(
+        p["patient_id"],
+        "appointment_booked",
+        f"Appointment #{p['appointment_id']} booked ({p['type']})",
+    ),
+)
+
+EventPublisher.subscribe(
     "appointment_cancelled", NotificationService.appointment_cancelled
 )
 
