@@ -12,3 +12,7 @@ class AppointmentAccessError(PermissionError):
 
 class MedicalHistoryAccessError(Exception):
     pass
+
+
+class ConsultationError(Exception):
+    pass

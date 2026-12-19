@@ -76,7 +76,7 @@ class Slot:
     @staticmethod
     def lock_for_booking(cursor, slot_id):
         cursor.execute(
-            "SELECT status, start_time FROM slots WITH (UPDLOCK) "
+            "SELECT status, start_time, doctor_id FROM slots WITH (UPDLOCK) "
             "WHERE slot_id = ?", (slot_id,))
         return cursor.fetchone()
 

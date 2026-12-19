@@ -4,6 +4,18 @@ from models.notification_service import NotificationService
 
 
 EventPublisher.subscribe(
+    "appointment_booked", NotificationService.appointment_booked
+)
+EventPublisher.subscribe(
+    "appointment_booked",
+    lambda p: ActivityLogger.log(
+        p["patient_id"],
+        "appointment_booked",
+        f"Appointment #{p['appointment_id']} booked ({p['type']})",
+    ),
+)
+
+EventPublisher.subscribe(
     "appointment_cancelled", NotificationService.appointment_cancelled
 )
 
@@ -48,5 +60,41 @@ EventPublisher.subscribe(
         p["doctor_id"],
         "follow_up_reviewed",
         f"Follow-up #{p['follow_up_id']} reviewed",
+    ),
+)
+
+EventPublisher.subscribe(
+    "appointment_rescheduled", NotificationService.appointment_rescheduled
+)
+EventPublisher.subscribe(
+    "appointment_rescheduled",
+    lambda p: ActivityLogger.log(
+        p["actor_id"],
+        "appointment_rescheduled",
+        f"Appointment #{p['appointment_id']} rescheduled to {p['new_start']:%Y-%m-%d %H:%M}",
+    ),
+)
+
+EventPublisher.subscribe(
+    "consultation_requested", NotificationService.consultation_requested
+)
+EventPublisher.subscribe(
+    "consultation_requested",
+    lambda p: ActivityLogger.log(
+        p["patient_id"],
+        "consultation_requested",
+        f"Requested online consultation for appointment #{p['appointment_id']}",
+    ),
+)
+
+EventPublisher.subscribe(
+    "meeting_link_set", NotificationService.meeting_link_set
+)
+EventPublisher.subscribe(
+    "meeting_link_set",
+    lambda p: ActivityLogger.log(
+        p["actor_id"],
+        "meeting_link_set",
+        f"Generated meeting link for request #{p['request_id']} (appointment #{p['appointment_id']})",
     ),
 )

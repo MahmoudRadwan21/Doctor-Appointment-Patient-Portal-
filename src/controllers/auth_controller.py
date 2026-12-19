@@ -7,18 +7,19 @@ from flask import (
 
 from models.activity_logger import ActivityLogger
 from models.user import (
-    AccountLockedError, EmailAlreadyUsedError, InvalidCredentialsError, User,
+    AccountInactiveError, AccountLockedError, EmailAlreadyUsedError,
+    InvalidCredentialsError, User,
 )
 from utils.decorators import role_required
 from utils.translation import t
 
 bp = Blueprint("auth", __name__)
 
-# Each teammate's dashboard endpoint. Until it exists, the user lands on the auth home page.
+
 ROLE_HOME = {
     "patient": "patient.dashboard",
     "doctor": "schedule.view",
-    "receptionist": "appointment.appointment_list",
+    "receptionist": "receptionist.appointment_list",
     "admin": "admin.dashboard",
 }
 
@@ -121,6 +122,8 @@ def login():
         flash(t("err_invalid_credentials"), "error")
     except AccountLockedError as error:
         flash(t("err_account_locked", seconds=error.seconds), "error")
+    except AccountInactiveError:
+        flash(t("err_account_inactive"), "error")
     else:
         start_session(user)
         return redirect(url_for("auth.home"))

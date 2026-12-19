@@ -40,7 +40,7 @@ def book():
         abort(400)
 
     try:
-        Appointment.book(session["user_id"], slot_id, kind, reason or None)
+        Appointment.book(session["user_id"], slot_id, kind, reason or None, doctor_id=doctor_id)
     except SlotUnavailableError:
         flash(t("msg_slot_unavailable"), "error")
         return redirect(
