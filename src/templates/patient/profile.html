@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}{{ t('my_profile') }}{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('patient.dashboard') }}">{{ t('back_to_dashboard') }}</a></p>
+<h1>{{ t('my_profile') }}</h1>
+<div class="card">
+  <p><strong>{{ t('users_col_email') }}:</strong> {{ patient.email }}</p>
+  <p><strong>{{ t('profile_no_shows') }}:</strong> {{ patient.no_show_count }}</p>
+  <form method="post" action="{{ url_for('patient.profile') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>{{ t('profile_full_name') }} *
+      <input type="text" name="full_name" value="{{ full_name }}" maxlength="100" required>
+    </label>
+    <label>{{ t('profile_phone') }}
+      <input type="text" name="phone" value="{{ phone }}" maxlength="20">
+    </label>
+    <button type="submit">{{ t('profile_save_changes') }}</button>
+  </form>
+</div>
+{% endblock %}

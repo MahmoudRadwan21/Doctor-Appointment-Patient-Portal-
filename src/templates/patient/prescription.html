@@ -31,4 +31,5 @@
 </table>
 {% if rx.header.notes %}<p>{{ t('notes') }}: {{ rx.header.notes }}</p>{% endif %}
 <button type="button" class="no-print" onclick="window.print()">{{ t('print_pdf') }}</button>
+<a class="btn no-print" href="{{ url_for('prescription.download', prescription_id=rx.header.prescription_id) }}">{{ t('rx_download_txt') }}</a>
 {% endblock %}

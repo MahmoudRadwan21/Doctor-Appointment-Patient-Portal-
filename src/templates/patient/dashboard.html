@@ -1,5 +1,5 @@
 {% extends "base.html" %}
 {% block content %}
 <h1>{{ t('dashboard') }}</h1>
-<p><a class="btn" href="{{ url_for('doctor_search.search') }}">{{ t('find_doctor') }}</a></p>
+<p><a class="btn" href="{{ url_for('doctor_search.search') }}">{{ t('find_doctor') }}</a> <a class="btn" href="{{ url_for('patient.profile') }}">{{ t('my_profile') }}</a></p>
 {% endblock %}

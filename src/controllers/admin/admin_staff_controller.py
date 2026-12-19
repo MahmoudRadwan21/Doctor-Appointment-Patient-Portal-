@@ -2,7 +2,7 @@ import csv
 import io
 from datetime import datetime
 
-from flask import Blueprint, Response, flash, redirect, render_template, request, session, url_for
+from flask import Blueprint, Response, abort, flash, redirect, render_template, request, session, url_for
 
 from models.activity_logger import ActivityLogger
 from models.admin import Admin, StaffError
@@ -30,24 +30,33 @@ def safe_cell(value):
 def dashboard():
     start = parse_day(request.args.get("start"))
     end = parse_day(request.args.get("end"))
+    action = (request.args.get("action") or "").strip()
+    user_query = (request.args.get("q") or "").strip()
     return render_template(
         "admin/dashboard.html",
         stats=Admin.appointment_stats(),
         users=Admin.user_counts(),
-        logs=Admin.activity_logs(start, end, 100),
+        logs=Admin.activity_logs(start, end, 100, action=action or None, user_query=user_query or None),
         locked=Admin.locked_users(),
+        actions=Admin.activity_actions(),
         start=start or "",
         end=end or "",
+        action=action,
+        user_query=user_query,
     )
 
 
 @bp.route("/logs/export")
 @role_required("admin")
 def export_logs():
+    action = (request.args.get("action") or "").strip()
+    user_query = (request.args.get("q") or "").strip()
     rows = Admin.activity_logs(
         parse_day(request.args.get("start")),
         parse_day(request.args.get("end")),
         100000,
+        action=action or None,
+        user_query=user_query or None,
     )
     buffer = io.StringIO()
     writer = csv.writer(buffer)
@@ -98,3 +107,45 @@ def create_staff():
         flash(t("staff_created", password=temp_password), "success")
         return redirect(url_for("admin.create_staff"))
     return render_template("admin/create_staff.html", specialties=specialties, form={})
+
+
+@bp.route("/users")
+@role_required("admin")
+def list_users():
+    """FR-21: list user accounts so admins can activate or deactivate them."""
+    role = (request.args.get("role") or "").strip()
+    q = (request.args.get("q") or "").strip()
+    return render_template(
+        "admin/users.html",
+        users=Admin.list_users(role=role or None, query=q or None),
+        role=role,
+        q=q,
+    )
+
+
+@bp.route("/users/<int:user_id>/status", methods=["POST"])
+@role_required("admin")
+def set_user_status(user_id):
+    """FR-21: toggle a user's active status."""
+    raw = (request.form.get("is_active") or "").strip().lower()
+    if raw in ("1", "true"):
+        new_active = True
+    elif raw in ("0", "false"):
+        new_active = False
+    else:
+        flash(t("err_invalid_status"), "error")
+        return redirect(url_for("admin.list_users"))
+
+    try:
+        Admin.set_user_active(user_id, new_active, session["user_id"])
+    except LookupError:
+        abort(404)
+    except StaffError as error:
+        flash(t(str(error)), "error")
+        return redirect(url_for("admin.list_users"))
+
+    action_name = "user_activated" if new_active else "user_deactivated"
+    ActivityLogger.log(session["user_id"], action_name, f"user_id={user_id}")
+    msg_key = "msg_user_activated" if new_active else "msg_user_deactivated"
+    flash(t(msg_key), "success")
+    return redirect(url_for("admin.list_users"))
