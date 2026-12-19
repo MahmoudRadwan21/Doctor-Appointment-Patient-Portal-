@@ -14,7 +14,8 @@ CREATE TABLE users
     preferred_language CHAR(2) NOT NULL DEFAULT 'en' CHECK (preferred_language IN ('en', 'ar')),
     failed_attempts INT NOT NULL DEFAULT 0,
     locked_until DATETIME2 NULL,
-    must_change_password BIT NOT NULL DEFAULT 0
+    must_change_password BIT NOT NULL DEFAULT 0,
+    is_active BIT NOT NULL DEFAULT 1
 );
 
 CREATE TABLE specialties

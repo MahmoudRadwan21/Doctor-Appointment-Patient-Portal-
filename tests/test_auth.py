@@ -6,7 +6,7 @@ from flask import Blueprint
 
 from app import create_app
 from models import db
-from models.user import AccountLockedError, InvalidCredentialsError, User
+from models.user import AccountInactiveError, AccountLockedError, InvalidCredentialsError, User
 from utils.decorators import role_required
 
 PASSWORD = "password123"
@@ -168,3 +168,25 @@ def test_tc09_visitor_without_login_is_redirected_to_login():
     response = client.get("/_tc09/doctor-only")
     assert response.status_code == 302
     assert response.headers["Location"].endswith("/login")
+
+
+
+def test_deactivated_account_cannot_log_in(registered_user):
+    email, user_id = registered_user
+    db.execute("UPDATE users SET is_active = 0 WHERE user_id = ?", (user_id,))
+    with pytest.raises(AccountInactiveError):
+        User.authenticate(email, PASSWORD)
+
+
+def test_deactivated_account_with_wrong_password_gets_generic_error(registered_user):
+    email, user_id = registered_user
+    db.execute("UPDATE users SET is_active = 0 WHERE user_id = ?", (user_id,))
+    with pytest.raises(InvalidCredentialsError):
+        User.authenticate(email, "wrong-password")
+
+
+def test_reactivated_account_can_log_in_again(registered_user):
+    email, user_id = registered_user
+    db.execute("UPDATE users SET is_active = 0 WHERE user_id = ?", (user_id,))
+    db.execute("UPDATE users SET is_active = 1 WHERE user_id = ?", (user_id,))
+    assert User.authenticate(email, PASSWORD).user_id == user_id

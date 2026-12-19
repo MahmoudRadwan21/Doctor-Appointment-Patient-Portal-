@@ -26,6 +26,10 @@ class AccountLockedError(Exception):
         self.seconds = seconds
 
 
+class AccountInactiveError(Exception):
+    pass
+
+
 class User:
     @staticmethod
     def check_password_rules(password, confirm):
@@ -45,7 +49,7 @@ class User:
     def find_by_email(email):
         rows = db.query(
             "SELECT user_id, full_name, email, password_hash, role, preferred_language, "
-            "failed_attempts, locked_until, must_change_password "
+            "failed_attempts, locked_until, must_change_password, is_active "
             "FROM users WHERE email = ?",
             (email.strip().lower(),),
         )
@@ -107,6 +111,9 @@ class User:
             if seconds:
                 raise AccountLockedError(seconds)
             raise InvalidCredentialsError()
+
+        if not user.is_active:
+            raise AccountInactiveError()
 
         User.reset_attempts(user.user_id)
         ActivityLogger.log(user.user_id, "login_success")
