@@ -15,7 +15,7 @@ class FavoriteDoctor:
         except (TypeError, ValueError):
             raise FavoriteDoctorError("Invalid doctor ID.")
         rows = db.query(
-            "SELECT doctor_id FROM doctors WHERE doctor_id = ?",
+            "SELECT user_id FROM doctors WHERE user_id = ?",
             (doctor_id,),
         )
         if not rows:
@@ -63,10 +63,10 @@ class FavoriteDoctor:
     def list_favorites(patient_id):
         return db.query(
             "SELECT f.doctor_id, f.created_at, u.full_name AS doctor_name, "
-            "s.name AS specialty_name "
+            "s.name_en AS specialty_name "
             "FROM favorite_doctors f "
-            "JOIN doctors d ON d.doctor_id = f.doctor_id "
-            "JOIN users u ON u.user_id = d.doctor_id "
+            "JOIN doctors d ON d.user_id = f.doctor_id "
+            "JOIN users u ON u.user_id = d.user_id "
             "LEFT JOIN specialties s ON s.specialty_id = d.specialty_id "
             "WHERE f.patient_id = ? "
             "ORDER BY f.created_at DESC",

@@ -1,21 +1,21 @@
 {% extends 'base.html' %}
-{% block title %}Create Invoice{% endblock %}
+{% block title %}{{ t('inv_create_title') }}{% endblock %}
 {% block content %}
 <section class="card">
-  <h1>Create invoice for appointment #{{ appointment.appointment_id }}</h1>
-  <p>Patient: {{ appointment.patient_name }} | Doctor: {{ appointment.doctor_name }}</p>
+  <h1>{{ t('inv_create_for') }} #{{ appointment.appointment_id }}</h1>
+  <p>{{ t('inv_patient') }}: {{ appointment.patient_name }} | {{ t('col_doctor') }}: {{ appointment.doctor_name }}</p>
   <form method="post" action="{{ url_for('billing.create', appointment_id=appointment.appointment_id) }}">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <div id="invoice-lines"><div class="invoice-line">
-      <label>Service / item <input name="description" maxlength="255" required></label>
-      <label>Quantity <input name="quantity" type="number" min="1" value="1" required></label>
-      <label>Unit price <input name="unit_price" type="number" min="0" step="0.01" required></label>
+      <label>{{ t('inv_service_item') }} <input name="description" maxlength="255" required></label>
+      <label>{{ t('inv_col_qty') }} <input name="quantity" type="number" min="1" value="1" required></label>
+      <label>{{ t('inv_col_unit_price') }} <input name="unit_price" type="number" min="0" step="0.01" required></label>
     </div></div>
-    <button class="btn btn-light" type="button" onclick="addLine()">Add item</button>
-    <button class="btn" type="submit">Create invoice</button>
+    <button class="btn btn-light" type="button" onclick="addLine()">{{ t('inv_add_item') }}</button>
+    <button class="btn" type="submit">{{ t('inv_create_btn') }}</button>
   </form>
 </section>
 <script>
-function addLine(){const r=document.createElement('div');r.className='invoice-line';r.innerHTML='<label>Service / item <input name="description" maxlength="255" required></label><label>Quantity <input name="quantity" type="number" min="1" value="1" required></label><label>Unit price <input name="unit_price" type="number" min="0" step="0.01" required></label>';document.getElementById('invoice-lines').appendChild(r);}
+function addLine(){const r=document.createElement('div');r.className='invoice-line';r.innerHTML='<label>{{ t("inv_service_item") }} <input name="description" maxlength="255" required></label><label>{{ t("inv_col_qty") }} <input name="quantity" type="number" min="1" value="1" required></label><label>{{ t("inv_col_unit_price") }} <input name="unit_price" type="number" min="0" step="0.01" required></label>';document.getElementById('invoice-lines').appendChild(r);}
 </script>
 {% endblock %}

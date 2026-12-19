@@ -1,49 +1,26 @@
 {% extends 'base.html' %}
-
-{% block title %}
-    Patient medical history
-{% endblock %}
-
+{% block title %}{{ t('mh_patient_title') }}{% endblock %}
 {% block content %}
 <section class="card">
-
-    <h1>Patient medical history</h1>
-
-    <p>Patient ID: {{ patient_id }}</p>
-
-    <h2>Version history</h2>
-
+    <h1>{{ t('mh_patient_title') }}</h1>
+    <p>{{ t('mh_patient_id') }}: {{ patient_id }}</p>
+    <h2>{{ t('mh_version_history') }}</h2>
     {% if versions %}
         <ul>
             {% for v in versions %}
-                <li>
-                    Version {{ v.version_no }} —
-                    {{ v.updated_at }} —
-                    {{ v.updated_by_name }}
-
-                    <a href="{{ url_for('medical_history.doctor_view', patient_id=patient_id, version_id=v.version_id) }}">
-                        View
-                    </a>
-                </li>
+                <li>{{ t('mh_version') }} {{ v.version_no }} ? {{ v.updated_at }} ? {{ v.updated_by_name }} <a href="{{ url_for('medical_history.doctor_view', patient_id=patient_id, version_id=v.version_id) }}">{{ t('btn_view') }}</a></li>
             {% endfor %}
         </ul>
     {% else %}
-        <p>No medical history saved.</p>
+        <p>{{ t('mh_none_saved') }}</p>
     {% endif %}
-
     {% if selected %}
-        <h2>Version {{ selected.version_no }} (read only)</h2>
-
-        <p><b>Diagnoses:</b> {{ selected.diagnoses or '—' }}</p>
-
-        <p><b>Allergies:</b> {{ selected.allergies or '—' }}</p>
-
-        <p><b>Chronic conditions:</b> {{ selected.chronic_conditions or '—' }}</p>
-
-        <p><b>Notes:</b> {{ selected.notes or '—' }}</p>
-
-        <p>Updated at: {{ selected.updated_at }}</p>
+        <h2>{{ t('mh_version') }} {{ selected.version_no }} ({{ t('mh_read_only') }})</h2>
+        <p><b>{{ t('mh_diagnoses') }}:</b> {{ selected.diagnoses or '?' }}</p>
+        <p><b>{{ t('mh_allergies') }}:</b> {{ selected.allergies or '?' }}</p>
+        <p><b>{{ t('mh_chronic') }}:</b> {{ selected.chronic_conditions or '?' }}</p>
+        <p><b>{{ t('mh_notes') }}:</b> {{ selected.notes or '?' }}</p>
+        <p>{{ t('mh_updated_at') }}: {{ selected.updated_at }}</p>
     {% endif %}
-
 </section>
 {% endblock %}

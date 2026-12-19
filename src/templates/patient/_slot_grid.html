@@ -1,33 +1,29 @@
-<h2>Slots on {{ day }}</h2>
+{% set sl_map = {'Available': t('status_available'), 'Booked': t('status_booked'), 'Blocked': t('status_blocked')} %}
+<h2>{{ t('slots_on') }} {{ day }}</h2>
 {% if slots %}
 <form method="post" action="{{ url_for('appointment.book') }}" id="booking-form">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <input type="hidden" name="doctor_id" value="{{ doctor_id }}">
     <input type="hidden" name="date" value="{{ day }}">
-
     <fieldset>
-        <legend>Choose a time</legend>
+        <legend>{{ t('slots_choose_time') }}</legend>
         {% for slot in slots %}
         <label class="status-{{ slot.status|lower }}">
-            <input type="radio" name="slot_id" value="{{ slot.slot_id }}" required
-                   {% if slot.status != "Available" %}disabled{% endif %}>
-            {{ slot.start_time.strftime("%H:%M") }} ({{ slot.status }})
+            <input type="radio" name="slot_id" value="{{ slot.slot_id }}" required {% if slot.status != "Available" %}disabled{% endif %}>
+            {{ slot.start_time.strftime("%H:%M") }} ({{ sl_map.get(slot.status, slot.status) }})
         </label>
         {% endfor %}
     </fieldset>
-
-    <label for="type">Appointment type</label>
+    <label for="type">{{ t('slots_appt_type') }}</label>
     <select id="type" name="type">
-        <option value="In-person">In-person</option>
-        <option value="Online">Online</option>
+        <option value="In-person">{{ t('type_in_person') }}</option>
+        <option value="Online">{{ t('type_online') }}</option>
     </select>
-
-    <label for="reason">Reason (optional)</label>
+    <label for="reason">{{ t('slots_reason_opt') }}</label>
     <textarea id="reason" name="reason" maxlength="500"></textarea>
-
-    <button type="submit">Confirm booking</button>
+    <button type="submit">{{ t('slots_confirm_booking') }}</button>
 </form>
 <script src="{{ url_for('static', filename='js/booking.js') }}"></script>
 {% else %}
-<p>No slots for this day.</p>
+<p>{{ t('slots_none') }}</p>
 {% endif %}

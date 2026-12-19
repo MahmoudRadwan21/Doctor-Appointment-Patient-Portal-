@@ -1,12 +1,12 @@
 {% extends 'base.html' %}
-{% block title %}Invoice #{{ invoice.header.invoice_id }}{% endblock %}
+{% block title %}{{ t('inv_single') }} #{{ invoice.header.invoice_id }}{% endblock %}
 {% block content %}
-<section class="card"><h1>Invoice #{{ invoice.header.invoice_id }}</h1>
-<p><strong>Patient:</strong> {{ invoice.header.patient_name }}</p><p><strong>Doctor:</strong> {{ invoice.header.doctor_name }}</p>
-<p><strong>Appointment:</strong> #{{ invoice.header.appointment_id }} — {{ invoice.header.start_time.strftime('%Y-%m-%d %H:%M') }}</p>
-<table><thead><tr><th>Item</th><th>Quantity</th><th>Unit price</th><th>Line total</th></tr></thead><tbody>
+<section class="card"><h1>{{ t('inv_single') }} #{{ invoice.header.invoice_id }}</h1>
+<p><strong>{{ t('inv_patient') }}:</strong> {{ invoice.header.patient_name }}</p><p><strong>{{ t('col_doctor') }}:</strong> {{ invoice.header.doctor_name }}</p>
+<p><strong>{{ t('inv_col_appointment') }}:</strong> #{{ invoice.header.appointment_id }} ? {{ invoice.header.start_time.strftime('%Y-%m-%d %H:%M') }}</p>
+<table><thead><tr><th>{{ t('inv_col_item') }}</th><th>{{ t('inv_col_qty') }}</th><th>{{ t('inv_col_unit_price') }}</th><th>{{ t('inv_col_line_total') }}</th></tr></thead><tbody>
 {% for item in invoice['items'] %}<tr><td>{{ item.description }}</td><td>{{ item.quantity }}</td><td>{{ '%.2f'|format(item.unit_price) }}</td><td>{{ '%.2f'|format(item.line_total) }}</td></tr>{% endfor %}
-</tbody></table><h2>Total: {{ '%.2f'|format(invoice.header.total_amount) }}</h2><p><strong>Payment status:</strong> {{ invoice.header.status }}</p>
-{% if session.get('role') == 'receptionist' %}<form method="post" action="{{ url_for('billing.change_status', invoice_id=invoice.header.invoice_id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><select name="status"><option value="Unpaid"{{ ' selected' if invoice.header.status == 'Unpaid' else '' }}>Unpaid</option><option value="Paid"{{ ' selected' if invoice.header.status == 'Paid' else '' }}>Paid</option></select><button class="btn" type="submit">Update status</button></form>{% endif %}
+</tbody></table><h2>{{ t('inv_col_total') }}: {{ '%.2f'|format(invoice.header.total_amount) }}</h2><p><strong>{{ t('inv_payment_status') }}:</strong> {{ t('inv_paid') if invoice.header.status == 'Paid' else t('inv_unpaid') }}</p>
+{% if session.get('role') == 'receptionist' %}<form method="post" action="{{ url_for('billing.change_status', invoice_id=invoice.header.invoice_id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><select name="status"><option value="Unpaid"{{ ' selected' if invoice.header.status == 'Unpaid' else '' }}>{{ t('inv_unpaid') }}</option><option value="Paid"{{ ' selected' if invoice.header.status == 'Paid' else '' }}>{{ t('inv_paid') }}</option></select><button class="btn" type="submit">{{ t('inv_update_status') }}</button></form>{% endif %}
 </section>
 {% endblock %}
