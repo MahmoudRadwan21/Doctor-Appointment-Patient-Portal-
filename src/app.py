@@ -51,6 +51,9 @@ def create_app(config_name="development"):
         if request.endpoint == "auth.reset_password":
             response.headers["Referrer-Policy"] = "no-referrer"
             response.headers["Cache-Control"] = "no-store"
+        from flask import request as _rq, session as _ss
+        if _ss.get("user_id") and _rq.endpoint != "static" and "Cache-Control" not in response.headers:
+            response.headers["Cache-Control"] = "no-store"
         return response
 
     app.jinja_env.globals["csrf_token"] = get_token
