@@ -1522,14 +1522,14 @@ td:has(> time),
 .slot-booked {
   background: var(--bg-muted);
   border: 1px solid var(--border-default);
-  color: var(--text-subtle);
+  color: var(--text-muted);
   text-decoration: line-through;
   cursor: not-allowed;
 }
 .slot-blocked {
   background: var(--bg-muted);
   border: 1px dashed var(--border-strong);
-  color: var(--text-subtle);
+  color: var(--text-muted);
   cursor: not-allowed;
 }
 
@@ -1579,4 +1579,43 @@ td:has(> time),
   }
   table { display: block; overflow-x: auto; }
   .dp-popover { width: 292px; }
+}
+
+/* FR-5 language toggle & warning flash */
+.lang-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.08);
+  margin-inline-start: 4px;
+}
+.lang-btn {
+  padding: 4px 10px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1.25;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-inverse);
+  opacity: 0.88;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, opacity 0.15s ease;
+}
+.lang-btn:hover {
+  opacity: 1;
+  background: rgba(255, 255, 255, 0.16);
+}
+.lang-btn.active {
+  opacity: 1;
+  background: var(--text-inverse);
+  color: var(--brand-deep);
+}
+.flash-warning {
+  background: var(--warning-bg);
+  color: var(--warning-text);
+  border: 1px solid var(--warning-border);
 }

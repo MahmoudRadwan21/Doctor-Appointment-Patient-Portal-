@@ -52,3 +52,9 @@ select option { color: initial; }
   font-weight: 600;
   text-decoration: underline;
 }
+
+.forgot-link {
+  margin: 8px 0 4px;
+  text-align: end;
+  font-size: 0.9rem;
+}

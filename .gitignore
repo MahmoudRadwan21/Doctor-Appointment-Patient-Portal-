@@ -3,3 +3,10 @@ __pycache__/
 .env
 CSAI203_Course*
 jmeter.log
+.env.*
+!.env.example
+.pytest_cache/
+.vscode/
+*.zip
+*snapshot*.txt
+.venv/

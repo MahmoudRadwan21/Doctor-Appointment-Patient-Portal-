@@ -12,5 +12,6 @@ def role_required(*roles):
             if session.get("role") not in roles:
                 abort(403)
             return view(*args, **kwargs)
+        wrapper.allowed_roles = (roles,) if isinstance(roles, str) else tuple(roles)
         return wrapper
     return decorator

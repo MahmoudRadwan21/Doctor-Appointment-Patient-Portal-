@@ -1,0 +1,75 @@
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-22.04
+
+    services:
+      sqlserver:
+        image: mcr.microsoft.com/mssql/server:2022-latest
+        env:
+          ACCEPT_EULA: "Y"
+          MSSQL_SA_PASSWORD: "ClinicCI!2026Strong"
+        ports:
+          - 1433:1433
+        options: >-
+          --health-cmd "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P 'ClinicCI!2026Strong' -C -Q 'SELECT 1' || /opt/mssql-tools/bin/sqlcmd -S localhost -U sa -P 'ClinicCI!2026Strong' -Q 'SELECT 1' || exit 1"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 30
+
+    env:
+      SECRET_KEY: "ci-only-8c4f2a9e7b1d6305e8a4c2f9b7d1e603"
+      DB_CONNECTION: "DRIVER={ODBC Driver 18 for SQL Server};SERVER=127.0.0.1,1433;DATABASE=ClinicDB;UID=sa;PWD=ClinicCI!2026Strong;Encrypt=yes;TrustServerCertificate=yes"
+      MAIL_ENABLED: "false"
+      PUBLIC_BASE_URL: "http://127.0.0.1:5000"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install ODBC Driver 18 and sqlcmd
+        run: |
+          set -euo pipefail
+          sudo rm -f /etc/apt/sources.list.d/mssql-release.list
+          sudo apt-get update
+          sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y curl gnupg apt-transport-https unixodbc-dev
+          if ! (apt-cache show msodbcsql18 >/dev/null 2>&1 && apt-cache show mssql-tools18 >/dev/null 2>&1); then
+            sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list /etc/apt/sources.list.d/mssql-release.list
+            curl -fsSL https://packages.microsoft.com/keys/microsoft.asc | sudo gpg --batch --yes --dearmor -o /usr/share/keyrings/microsoft-prod.gpg
+            echo "deb [arch=amd64,arm64,armhf signed-by=/usr/share/keyrings/microsoft-prod.gpg] https://packages.microsoft.com/ubuntu/22.04/prod jammy main" | sudo tee /etc/apt/sources.list.d/mssql-release.list >/dev/null
+            sudo apt-get update
+          fi
+          sudo env ACCEPT_EULA=Y DEBIAN_FRONTEND=noninteractive apt-get install -y msodbcsql18 mssql-tools18
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt -r requirements-dev.txt
+
+      - name: Initialize ClinicDB schema and seed data
+        run: |
+          set -euo pipefail
+          /opt/mssql-tools18/bin/sqlcmd -S 127.0.0.1,1433 -U sa -P "ClinicCI!2026Strong" -C -b -I -i deployment/schema.sql
+          /opt/mssql-tools18/bin/sqlcmd -S 127.0.0.1,1433 -U sa -P "ClinicCI!2026Strong" -C -b -I -i deployment/seed.sql
+
+      - name: Run automated pytest suite
+        run: |
+          python -m pytest -v
+
+      - name: Build and verify Docker image
+        run: |
+          set -euo pipefail
+          docker build -t doctor-portal:ci .
+          docker run --rm -e SECRET_KEY -e MAIL_ENABLED -e PUBLIC_BASE_URL -e DB_CONNECTION doctor-portal:ci python -c "import pyodbc, flask, gunicorn, wsgi; assert wsgi.app is not None; print('ODBC drivers:', pyodbc.drivers())"
