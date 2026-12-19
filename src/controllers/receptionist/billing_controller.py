@@ -2,7 +2,7 @@
 from flask import Blueprint, abort, flash, redirect, render_template, request, session, url_for
 from models.errors import AppointmentAccessError
 from models.invoice import Invoice, InvoiceError
-from models.invoice_repository import InvoiceRepository
+from repositories.invoice_repository import InvoiceRepository
 from utils.decorators import role_required
 
 bp = Blueprint('billing', __name__, url_prefix='/billing')
