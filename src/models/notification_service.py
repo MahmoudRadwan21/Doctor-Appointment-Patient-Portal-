@@ -44,8 +44,6 @@ class NotificationService:
             ),
         )
 
-
-    
     @staticmethod
     def appointment_rescheduled(payload):
         message = (
@@ -56,4 +54,30 @@ class NotificationService:
             db.execute(
                 "INSERT INTO notifications (user_id,type,message) VALUES (?,?,?)",
                 (uid, "appointment_rescheduled", message),
+            )
+
+    @staticmethod
+    def consultation_requested(payload):
+        receptionists = db.query(
+            "SELECT user_id FROM users WHERE role = 'receptionist' AND is_active = 1"
+        )
+        message = (
+            f"Online consultation requested for appointment #{payload['appointment_id']}."
+        )
+        for row in receptionists:
+            db.execute(
+                "INSERT INTO notifications (user_id,type,message) VALUES (?,?,?)",
+                (row.user_id, "consultation_requested", message),
+            )
+
+    @staticmethod
+    def meeting_link_set(payload):
+        message = (
+            f"Meeting link for appointment #{payload['appointment_id']}: "
+            f"{payload['meeting_link']}"
+        )
+        for uid in (payload["patient_id"], payload["doctor_id"]):
+            db.execute(
+                "INSERT INTO notifications (user_id,type,message) VALUES (?,?,?)",
+                (uid, "meeting_link_set", message),
             )

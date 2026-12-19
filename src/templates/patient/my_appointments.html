@@ -25,7 +25,9 @@
                     <th>Appointment</th>
                     <th>Doctor</th>
                     <th>Date</th>
+                    <th>Type</th>
                     <th>Status</th>
+                    <th>{{ t('cons_online_col') }}</th>
                     <th>Action</th>
                 </tr>
             </thead>
@@ -42,7 +44,31 @@
                             {{ a.start_time.strftime('%Y-%m-%d %H:%M') }}
                         </td>
 
+                        <td>{{ a.type }}</td>
+
                         <td>{{ a.status }}</td>
+
+                        <td>
+                            {% if a.type == 'Online' and a.status == 'Scheduled' %}
+                                {% if a.meeting_link %}
+                                    <a class="btn" href="{{ a.meeting_link }}" target="_blank" rel="noopener noreferrer">
+                                        {{ t('cons_join') }}
+                                    </a>
+                                {% elif a.consultation_status == 'Pending' %}
+                                    {{ t('cons_pending_badge') }}
+                                {% elif a.start_time > now %}
+                                    <form method="post" action="{{ url_for('consultation.request_consultation') }}">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <input type="hidden" name="appointment_id" value="{{ a.appointment_id }}">
+                                        <button class="btn" type="submit">{{ t('cons_request_btn') }}</button>
+                                    </form>
+                                {% else %}
+                                    —
+                                {% endif %}
+                            {% else %}
+                                —
+                            {% endif %}
+                        </td>
 
                         <td>
                             {% if a.status=='Scheduled' and a.start_time>now %}

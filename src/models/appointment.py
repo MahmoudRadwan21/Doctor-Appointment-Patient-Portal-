@@ -47,7 +47,16 @@ class Appointment:
     @staticmethod
     def list_for_patient(pid):
         return db.query(
-            "SELECT a.appointment_id,a.status,a.type,a.reason,s.start_time,s.end_time,s.doctor_id,u.full_name AS doctor_name FROM appointments a JOIN slots s ON s.slot_id=a.slot_id JOIN doctors d ON d.user_id=s.doctor_id JOIN users u ON u.user_id=d.user_id WHERE a.patient_id=? ORDER BY s.start_time DESC",
+            "SELECT a.appointment_id, a.status, a.type, a.reason, "
+            "s.start_time, s.end_time, s.doctor_id, u.full_name AS doctor_name, "
+            "cr.request_id, cr.status AS consultation_status, cr.meeting_link "
+            "FROM appointments a "
+            "JOIN slots s ON s.slot_id = a.slot_id "
+            "JOIN doctors d ON d.user_id = s.doctor_id "
+            "JOIN users u ON u.user_id = d.user_id "
+            "LEFT JOIN consultation_requests cr ON cr.appointment_id = a.appointment_id "
+            "WHERE a.patient_id = ? "
+            "ORDER BY s.start_time DESC",
             (pid,),
         )
 
@@ -125,11 +134,14 @@ class Appointment:
                 a.reason,
                 s.start_time,
                 s.end_time,
-                u.full_name AS patient_name
+                u.full_name AS patient_name,
+                cr.status AS consultation_status,
+                cr.meeting_link
             FROM appointments a
             JOIN slots s ON s.slot_id = a.slot_id
             JOIN patients p ON p.user_id = a.patient_id
             JOIN users u ON u.user_id = p.user_id
+            LEFT JOIN consultation_requests cr ON cr.appointment_id = a.appointment_id
             WHERE s.doctor_id = ?
             ORDER BY s.start_time DESC
             """,

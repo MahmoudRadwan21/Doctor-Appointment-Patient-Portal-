@@ -51,7 +51,6 @@ EventPublisher.subscribe(
     ),
 )
 
-
 EventPublisher.subscribe(
     "appointment_rescheduled", NotificationService.appointment_rescheduled
 )
@@ -61,5 +60,29 @@ EventPublisher.subscribe(
         p["actor_id"],
         "appointment_rescheduled",
         f"Appointment #{p['appointment_id']} rescheduled to {p['new_start']:%Y-%m-%d %H:%M}",
+    ),
+)
+
+EventPublisher.subscribe(
+    "consultation_requested", NotificationService.consultation_requested
+)
+EventPublisher.subscribe(
+    "consultation_requested",
+    lambda p: ActivityLogger.log(
+        p["patient_id"],
+        "consultation_requested",
+        f"Requested online consultation for appointment #{p['appointment_id']}",
+    ),
+)
+
+EventPublisher.subscribe(
+    "meeting_link_set", NotificationService.meeting_link_set
+)
+EventPublisher.subscribe(
+    "meeting_link_set",
+    lambda p: ActivityLogger.log(
+        p["actor_id"],
+        "meeting_link_set",
+        f"Generated meeting link for request #{p['request_id']} (appointment #{p['appointment_id']})",
     ),
 )
