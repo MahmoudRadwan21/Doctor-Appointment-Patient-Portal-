@@ -12,6 +12,9 @@
     <input type="email" id="email" name="email" value="{{ email or '' }}" required autofocus>
     <label for="password">{{ t('label_password') }}</label>
     <input type="password" id="password" name="password" required>
+    <p class="forgot-link">
+      <a href="{{ url_for('auth.request_reset') }}">{{ t('link_forgot_password') }}</a>
+    </p>
     <button type="submit" class="btn">{{ t('btn_login') }}</button>
   </form>
   <p class="auth-links">

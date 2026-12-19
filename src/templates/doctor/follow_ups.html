@@ -1,21 +1,22 @@
+
 {% extends "base.html" %}
 {% block content %}
 <div class="container">
-    <h1>Patient Follow-ups</h1>
+    <h1>{{ t('doctor_followups_title') }}</h1>
 
     {% if follow_ups %}
         {% for item in follow_ups %}
             <div class="card mb-3 p-3">
-                <h3>Follow-up #{{ item.follow_up_id }}</h3>
+                <h3>{{ t('followup_number') }} #{{ item.follow_up_id }}</h3>
 
-                <p><strong>Patient:</strong> {{ item.patient_name }}</p>
-                <p><strong>Appointment:</strong> #{{ item.appointment_id }}</p>
-                <p><strong>Due date:</strong> {{ item.due_date }}</p>
-                <p><strong>Instructions:</strong> {{ item.instructions }}</p>
-                <p><strong>Status:</strong> {{ item.status }}</p>
+                <p><strong>{{ t('patient_label') }}:</strong> {{ item.patient_name }}</p>
+                <p><strong>{{ t('appointment_label') }}:</strong> #{{ item.appointment_id }}</p>
+                <p><strong>{{ t('due_date_label') }}:</strong> {{ item.due_date }}</p>
+                <p><strong>{{ t('instructions_label') }}:</strong> {{ item.instructions }}</p>
+                <p><strong>{{ t('status_label') }}:</strong> {{ t('status_' ~ item.status|lower|replace('-', '_')) }}</p>
 
                 {% if item.status == "Reported" %}
-                    <p><strong>Patient report:</strong></p>
+                    <p><strong>{{ t('patient_report_label') }}:</strong></p>
                     <p>{{ item.symptoms }}</p>
 
                     <form method="POST"
@@ -23,7 +24,7 @@
                         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
                         <label for="response-{{ item.follow_up_id }}">
-                            Doctor's response
+                            {{ t('doctor_response_label') }}
                         </label>
                         <textarea
                             id="response-{{ item.follow_up_id }}"
@@ -33,21 +34,21 @@
                             required></textarea>
 
                         <button type="submit" class="btn btn-primary mt-2">
-                            Submit Review
+                            {{ t('submit_review') }}
                         </button>
                     </form>
 
                 {% elif item.status == "Reviewed" %}
-                    <p><strong>Patient report:</strong> {{ item.symptoms }}</p>
-                    <p><strong>Your response:</strong> {{ item.doctor_response }}</p>
+                    <p><strong>{{ t('patient_report_label') }}:</strong> {{ item.symptoms }}</p>
+                    <p><strong>{{ t('your_response_label') }}:</strong> {{ item.doctor_response }}</p>
 
                 {% elif item.status == "Pending" %}
-                    <p>Waiting for the patient to submit a progress report.</p>
+                    <p>{{ t('waiting_patient_report') }}</p>
                 {% endif %}
             </div>
         {% endfor %}
     {% else %}
-        <p>No follow-ups found.</p>
+        <p>{{ t('no_doctor_followups') }}</p>
     {% endif %}
 </div>
 {% endblock %}

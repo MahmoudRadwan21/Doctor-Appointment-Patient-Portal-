@@ -6,7 +6,7 @@ class InvalidStateError(Exception):
     pass
 
 
-class AppointmentAccessError(Exception):
+class AppointmentAccessError(PermissionError):
     pass
 
 
@@ -15,4 +15,8 @@ class MedicalHistoryAccessError(Exception):
 
 
 class ConsultationError(Exception):
+    pass
+
+
+class InvalidResetTokenError(Exception):
     pass

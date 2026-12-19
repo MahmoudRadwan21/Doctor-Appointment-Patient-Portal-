@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block content %}
+{% set flagged = allergy_drugs or [] %}
+<h1>{{ t('issue_prescription') }}</h1>
+<p>{{ appointment.patient_name }} · {{ appointment.start_time.strftime('%d %b %Y, %H:%M') }} · {{ appointment.type }}</p>
+<p>
+  {{ t('allergies_on_record') }}:
+  {% if summary.allergies %}{{ summary.allergies|join(', ') }}{% else %}{{ t('none_recorded') }}{% endif %}
+  · {{ t('no_shows') }}: {{ summary.no_shows }}
+</p>
+
+<form id="rx-form" method="post">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+  {% if flagged %}
+  <div class="alert error">
+    <strong>{{ t('allergy_warning') }}:</strong> {{ flagged|join(', ') }}
+    <label><input type="checkbox" name="confirm_allergy" value="true"> {{ t('allergy_confirm') }}</label>
+  </div>
+  {% endif %}
+
+  <table id="items">
+    <thead>
+      <tr>
+        <th>{{ t('drug_name') }} *</th>
+        <th>{{ t('dosage') }} *</th>
+        <th>{{ t('frequency') }} *</th>
+        <th>{{ t('duration') }} *</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% set rows = items if items else [{}, {}, {}] %}
+      {% for row in rows %}
+      <tr>
+        <td><input name="drug_name" maxlength="100" value="{{ row.get('drug_name', '') }}"{% if row.get('drug_name') in flagged %} class="flagged"{% endif %}></td>
+        <td><input name="dosage" maxlength="50" value="{{ row.get('dosage', '') }}"></td>
+        <td><input name="frequency" maxlength="50" value="{{ row.get('frequency', '') }}"></td>
+        <td><input name="duration" maxlength="50" value="{{ row.get('duration', '') }}"></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <button type="button" id="add-row">{{ t('add_drug') }}</button>
+
+  <label>{{ t('notes') }}
+    <textarea name="notes" maxlength="1000">{{ notes }}</textarea>
+  </label>
+  <button type="submit">{{ t('issue') }}</button>
+</form>
+
+<h2>{{ t('previous_prescriptions') }}</h2>
+{% for rx in previous %}
+  <p>#{{ rx.header.prescription_id }} · {{ rx.header.issued_at.strftime('%d %b %Y') }} ·
+    {% for item in rx['items'] %}{{ item.drug_name }} {{ item.dosage }}{% if not loop.last %}, {% endif %}{% endfor %}
+  </p>
+{% else %}
+  <p>{{ t('no_prescriptions') }}</p>
+{% endfor %}
+
+<style>.flagged { border: 2px solid #c0392b; }</style>
+<script>
+  document.getElementById('add-row').addEventListener('click', function () {
+    var body = document.querySelector('#items tbody');
+    var row = body.rows[0].cloneNode(true);
+    row.querySelectorAll('input').forEach(function (input) {
+      input.value = '';
+      input.classList.remove('flagged');
+    });
+    body.appendChild(row);
+  });
+</script>
+{% endblock %}

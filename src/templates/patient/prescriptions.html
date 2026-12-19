@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ t('my_prescriptions') }}</h1>
+{% for rx in prescriptions %}
+<div class="card">
+  <h3>#{{ rx.header.prescription_id }} · {{ rx.header.issued_at.strftime('%d %b %Y') }}</h3>
+  <p>{{ t('rx_doctor') }}: {{ rx.header.doctor_name }}</p>
+  <ul>
+    {% for item in rx['items'] %}
+    <li>{{ item.drug_name }} — {{ item.dosage }}, {{ item.frequency }}, {{ item.duration }}</li>
+    {% endfor %}
+  </ul>
+  <a class="btn" href="{{ url_for('prescription.view', prescription_id=rx.header.prescription_id) }}">{{ t('print_pdf') }}</a>
+</div>
+{% else %}
+<p>{{ t('no_prescriptions') }}</p>
+{% endfor %}
+{% endblock %}

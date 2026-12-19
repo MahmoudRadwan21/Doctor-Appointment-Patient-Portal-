@@ -1,11 +1,7 @@
--- seed.sql : sample data for ClinicDB (run AFTER schema.sql)
--- Passwords: admin@clinic.com=Admin@123 | recep@clinic.com=Recep@123
---            all doctors=Doctor@123 | patient1@clinic.com=Patient@123
--- Safe to run twice (IF NOT EXISTS everywhere).
+
 USE ClinicDB;
 GO
 
--- 1) Specialties (English + Arabic) -------------------------------
 INSERT INTO specialties (name_en, name_ar)
 SELECT v.name_en, v.name_ar
 FROM (VALUES
@@ -21,7 +17,7 @@ FROM (VALUES
 WHERE NOT EXISTS (SELECT 1 FROM specialties s WHERE s.name_en = v.name_en);
 GO
 
--- 2) Staff + one patient (users table) ----------------------------
+
 INSERT INTO users (full_name, email, password_hash, role, preferred_language, must_change_password)
 SELECT v.full_name, v.email, v.pw, v.role, 'en', 0
 FROM (VALUES
@@ -38,7 +34,7 @@ FROM (VALUES
 WHERE NOT EXISTS (SELECT 1 FROM users u WHERE u.email = v.email);
 GO
 
--- 3) Doctor rows (specialty + bio) --------------------------------
+
 INSERT INTO doctors (user_id, specialty_id, bio)
 SELECT u.user_id, s.specialty_id, v.bio
 FROM (VALUES
@@ -54,7 +50,7 @@ JOIN specialties s ON s.name_en = v.specialty
 WHERE NOT EXISTS (SELECT 1 FROM doctors d WHERE d.user_id = u.user_id);
 GO
 
--- 4) Patient row ---------------------------------------------------
+
 INSERT INTO patients (user_id, phone, date_of_birth, gender, consent_at)
 SELECT u.user_id, N'+201001234567', '1992-05-14', N'Female', SYSDATETIME()
 FROM users u
@@ -62,7 +58,7 @@ WHERE u.email = N'patient1@clinic.com'
   AND NOT EXISTS (SELECT 1 FROM patients p WHERE p.user_id = u.user_id);
 GO
 
--- 5) Slots: next 7 days, 09:00-17:00, every 30 min, for every doctor
+
 DECLARE @day INT = 1;
 WHILE @day <= 7
 BEGIN
@@ -79,5 +75,48 @@ BEGIN
         SET @i += 1;
     END
     SET @day += 1;
+END
+GO
+
+
+DECLARE @past_start DATETIME2 = DATEADD(HOUR, 10, CAST(CAST(DATEADD(DAY, -2, SYSDATETIME()) AS DATE) AS DATETIME2));
+DECLARE @past_end   DATETIME2 = DATEADD(MINUTE, 30, @past_start);
+
+DECLARE @doc_id INT = (SELECT user_id FROM users WHERE email = N'ahmed@clinic.com');
+DECLARE @pat_id INT = (SELECT user_id FROM users WHERE email = N'patient1@clinic.com');
+
+IF NOT EXISTS (SELECT 1 FROM slots WHERE doctor_id = @doc_id AND start_time = @past_start)
+BEGIN
+    INSERT INTO slots (doctor_id, start_time, end_time, status)
+    VALUES (@doc_id, @past_start, @past_end, 'Booked');
+END
+
+DECLARE @past_slot_id INT = (SELECT slot_id FROM slots WHERE doctor_id = @doc_id AND start_time = @past_start);
+
+IF NOT EXISTS (SELECT 1 FROM appointments WHERE slot_id = @past_slot_id)
+BEGIN
+    INSERT INTO appointments (patient_id, slot_id, type, status)
+    VALUES (@pat_id, @past_slot_id, 'In-person', 'Completed');
+END
+
+
+DECLARE @past_appt_id INT = (SELECT appointment_id FROM appointments WHERE slot_id = @past_slot_id);
+
+IF @past_appt_id IS NOT NULL
+   AND NOT EXISTS (
+       SELECT 1
+       FROM prescriptions p
+       JOIN appointments a ON a.appointment_id = p.appointment_id
+       WHERE a.patient_id = @pat_id
+   )
+BEGIN
+    INSERT INTO prescriptions (appointment_id, doctor_id, notes)
+    VALUES (@past_appt_id, @doc_id, N'Take after meals. Follow up in 2 weeks.');
+
+    DECLARE @rx_id INT = SCOPE_IDENTITY();
+    INSERT INTO prescription_items (prescription_id, drug_name, dosage, frequency, duration)
+    VALUES
+      (@rx_id, N'Aspirin', N'75mg', N'Once daily', N'30 days'),
+      (@rx_id, N'Atorvastatin', N'20mg', N'Once at night', N'30 days');
 END
 GO

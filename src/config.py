@@ -1,3 +1,4 @@
+from datetime import timedelta
 import os
 
 from dotenv import load_dotenv
@@ -7,6 +8,9 @@ load_dotenv()
 
 class Config:
     ENV_NAME = "base"
+    PERMANENT_SESSION_LIFETIME = timedelta(minutes=int(os.getenv("SESSION_IDLE_MINUTES", "30")))
+    MAX_CONTENT_LENGTH = 1024 * 1024
+    PUBLIC_BASE_URL = os.getenv("PUBLIC_BASE_URL", "").rstrip("/")
     SECRET_KEY = os.getenv("SECRET_KEY", "dev-only-secret")
     SESSION_COOKIE_HTTPONLY = True
     SESSION_COOKIE_SAMESITE = "Lax"
@@ -15,9 +19,7 @@ class Config:
     DEBUG = False
     CSRF_ENABLED = True
 
-   
     DB_CONNECTION = os.getenv("DB_CONNECTION", "")
-
 
     MAIL_ENABLED = os.getenv("MAIL_ENABLED", "false").lower() == "true"
     MAIL_HOST = os.getenv("MAIL_HOST", "")
@@ -47,7 +49,7 @@ class ProductionConfig(Config):
     ENV_NAME = "production"
     DEBUG = False
     TESTING = False
-    SESSION_COOKIE_SECURE = True
+    SESSION_COOKIE_SECURE = os.getenv("SESSION_COOKIE_SECURE", "true").lower() == "true"
     DB_CONNECTION = os.getenv("PROD_DB_CONNECTION") or os.getenv("DB_CONNECTION", "")
 
 
