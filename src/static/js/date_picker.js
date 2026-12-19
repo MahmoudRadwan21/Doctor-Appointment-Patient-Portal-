@@ -166,6 +166,7 @@
 
     function open() {
       if (activeClose && activeClose !== close) { activeClose(); }
+      document.dispatchEvent(new CustomEvent("ui:close-popovers", { detail: { except: close } }));
       var parsed = parseISO(input.value);
       if (parsed) {
         viewYear = parsed.getFullYear();
@@ -198,8 +199,14 @@
       if (pop.hidden) open();
     });
 
-    document.addEventListener("click", function (e) {
+    document.addEventListener("mousedown", function (e) {
       if (!wrap.contains(e.target)) close();
+    });
+
+    document.addEventListener("ui:close-popovers", function (e) {
+      if (!pop.hidden && (!e.detail || e.detail.except !== close)) {
+        close();
+      }
     });
 
     document.addEventListener("keydown", function (e) {

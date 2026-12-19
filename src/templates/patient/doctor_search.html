@@ -2,18 +2,37 @@
 {% block content %}
 <h1>{{ t('find_doctor') }}</h1>
 <form method="get" action="{{ url_for('doctor_search.search') }}">
-  <label for="sp">{{ t('specialty') }} *</label>
-  <select id="sp" name="specialty_id" required>
-    {% for s in specialties %}
-      <option value="{{ s.specialty_id }}" {{ 'selected' if s.specialty_id == specialty_id }}>{{ s.name }}</option>
-    {% endfor %}
-  </select>
+  <label for="sp">{{ t('specialty') }}
+    <select id="sp" name="specialty_id">
+      <option value="">{{ t('doc_all_specialties') }}</option>
+      {% for s in specialties %}
+        <option value="{{ s.specialty_id }}" {{ 'selected' if s.specialty_id == specialty_id }}>{{ s.name }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label for="doc-q">{{ t('doc_search_name') }}
+    <input id="doc-q" type="text" name="q" value="{{ q }}" placeholder="{{ t('doc_search_placeholder') }}">
+  </label>
+  <label for="min-rating">{{ t('doc_min_rating') }}
+    <select id="min-rating" name="min_rating">
+      <option value="">{{ t('doc_any_rating') }}</option>
+      {% for r in (1, 2, 3, 4, 5) %}
+        <option value="{{ r }}" {{ 'selected' if min_rating == r }}>{{ r }}+</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label for="sort-by">{{ t('doc_sort_by') }}
+    <select id="sort-by" name="sort">
+      <option value="name" {{ 'selected' if sort_by != 'rating' }}>{{ t('doc_sort_name') }}</option>
+      <option value="rating" {{ 'selected' if sort_by == 'rating' }}>{{ t('doc_sort_rating') }}</option>
+    </select>
+  </label>
   <button type="submit">{{ t('search') }}</button>
 </form>
 
 {% if searched %}
   {% if doctors %}
-    <p>{{ doctors|length }} {{ t('doctors_found') }} <span class="chip">{{ selected }}</span></p>
+    <p>{{ doctors|length }} {{ t('doctors_found') }}{% if selected %} <span class="chip">{{ selected }}</span>{% endif %}</p>
     <div class="cards">
       {% for d in doctors %}
       <div class="card">

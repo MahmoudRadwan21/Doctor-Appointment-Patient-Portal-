@@ -1,25 +1,260 @@
 {% extends "base.html" %}
+{% block title %}Profile Picture{% endblock %}
 {% block content %}
-<section class="card">
-  <h1>Profile Picture</h1>
+<style>
+  .pp-shell {
+    max-width: 780px;
+    margin: 28px auto;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-top: 4px solid #1d5fa7;
+    border-radius: 16px;
+    box-shadow: 0 12px 32px rgba(10, 37, 64, 0.08);
+    padding: 28px 32px;
+  }
+  .pp-header {
+    padding-bottom: 18px;
+    margin-bottom: 24px;
+    border-bottom: 1px solid #eef2f7;
+  }
+  .pp-header h1 {
+    margin: 0 0 6px 0;
+    font-size: 1.65rem;
+    font-weight: 700;
+    color: #0a2540;
+    letter-spacing: -0.02em;
+  }
+  .pp-shell p.pp-subtitle {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    color: #64748b;
+    font-size: 0.94rem;
+    line-height: 1.5;
+  }
+  .pp-grid {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    gap: 28px;
+    align-items: center;
+  }
+  @media (max-width: 680px) {
+    .pp-shell { padding: 22px 18px; margin: 14px auto; }
+    .pp-grid { grid-template-columns: 1fr; gap: 22px; }
+  }
+  .pp-preview-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 12px;
+  }
+  .pp-avatar-ring {
+    position: relative;
+    width: 148px;
+    height: 148px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+    box-shadow: 0 0 0 5px #f1f5f9, 0 10px 24px rgba(29, 95, 167, 0.14);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .pp-avatar-ring.is-preview {
+    box-shadow: 0 0 0 4px #bfdbfe, 0 10px 24px rgba(29, 95, 167, 0.22);
+    transform: scale(1.02);
+  }
+  .pp-avatar-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .pp-placeholder-icon { width: 64px; height: 64px; color: #3b82f6; opacity: 0.85; }
+  .pp-shell p.pp-status {
+    margin: 0; padding: 0; border: 0; background: transparent;
+    box-shadow: none; color: #64748b; font-size: 0.84rem; line-height: 1.4;
+  }
+  .pp-badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 3px 10px; border-radius: 999px;
+    background: #dbeafe; color: #1e40af; font-size: 0.76rem; font-weight: 600;
+  }
+  .pp-badge[hidden] { display: none; }
+  .pp-shell form.pp-form {
+    margin: 0; padding: 0; border: 0; border-inline-start: 0;
+    background: transparent; box-shadow: none; border-radius: 0; display: block;
+  }
+  .pp-dropzone {
+    position: relative; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; text-align: center;
+    padding: 28px 20px; border: 2px dashed #cbd5e1; border-radius: 14px;
+    background: #f8fafc; cursor: pointer;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+  }
+  .pp-dropzone:hover, .pp-dropzone.is-dragover { border-color: #1d5fa7; background: #eff6ff; }
+  .pp-dropzone:focus-within { border-color: #1d5fa7; box-shadow: 0 0 0 4px rgba(29, 95, 167, 0.14); }
+  .pp-file-input {
+    position: absolute; inset: 0; width: 100% !important; height: 100% !important;
+    opacity: 0; margin: 0 !important; padding: 0 !important; border: 0 !important; cursor: pointer;
+  }
+  .pp-upload-icon-wrap {
+    width: 48px; height: 48px; border-radius: 50%;
+    background: #e0edff; color: #1d5fa7;
+    display: flex; align-items: center; justify-content: center; margin-bottom: 12px;
+  }
+  .pp-drop-title { font-size: 0.98rem; font-weight: 600; color: #0f172a; margin-bottom: 4px; }
+  .pp-drop-title span { color: #1d5fa7; text-decoration: underline; text-underline-offset: 2px; }
+  .pp-drop-hint { font-size: 0.82rem; color: #64748b; }
+  .pp-file-pill {
+    margin-top: 14px; padding: 9px 14px; border-radius: 10px;
+    background: #f1f5f9; border: 1px solid #e2e8f0; color: #0f172a; font-size: 0.86rem;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .pp-file-pill[hidden] { display: none; }
+  .pp-file-pill.is-invalid { background: #fef2f2; border-color: #fecaca; color: #b91c1c; }
+  .pp-file-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pp-file-meta { color: #64748b; font-size: 0.8rem; flex-shrink: 0; }
+  .pp-file-pill.is-invalid .pp-file-meta { color: #b91c1c; }
+  .pp-actions { margin-top: 18px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .pp-btn-primary {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 10px 22px; border: 0; border-radius: 10px;
+    background: linear-gradient(135deg, #1d5fa7 0%, #0f3d73 100%);
+    color: #ffffff; font-size: 0.94rem; font-weight: 600; cursor: pointer;
+    box-shadow: 0 4px 12px rgba(29, 95, 167, 0.24);
+  }
+  .pp-btn-primary:hover { filter: brightness(1.06); }
+  .pp-btn-danger {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 7px 14px; border: 1px solid #fecaca; border-radius: 9px;
+    background: #ffffff; color: #b91c1c; font-size: 0.84rem; font-weight: 600; cursor: pointer;
+  }
+  .pp-btn-danger:hover { background: #fef2f2; border-color: #f87171; }
+</style>
 
-  {% if picture %}
-  <div>
-    <img src="{{ url_for('static', filename=picture) }}" alt="Profile picture" style="max-width: 180px; border-radius: 8px;">
-    <form method="post" action="{{ url_for('profile_picture.remove') }}" style="margin-top: 12px;">
-      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-      <button type="submit">Remove Picture</button>
-    </form>
+<section class="pp-shell">
+  <header class="pp-header">
+    <h1>Profile Picture</h1>
+    <p class="pp-subtitle">Upload a clear photo to personalize your portal account (PNG, JPG, JPEG, or WEBP &mdash; max 2 MB).</p>
+  </header>
+
+  <div class="pp-grid">
+    <div class="pp-preview-col">
+      <div class="pp-avatar-ring" id="pp-avatar-ring">
+        {% if picture %}
+          <img class="pp-avatar-img" id="pp-preview-img" src="{{ url_for('static', filename=picture) }}" alt="Profile picture">
+        {% else %}
+          <img class="pp-avatar-img" id="pp-preview-img" alt="Profile picture preview" hidden>
+          <svg class="pp-placeholder-icon" id="pp-placeholder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="8" r="4"></circle>
+            <path d="M4 20c0-3.8 3.6-6.5 8-6.5s8 2.7 8 6.5"></path>
+          </svg>
+        {% endif %}
+      </div>
+
+      <span class="pp-badge" id="pp-preview-badge" hidden>Preview ready</span>
+
+      {% if picture %}
+        <p class="pp-status" id="pp-status-text">Current profile photo</p>
+        <form class="pp-form" method="post" action="{{ url_for('profile_picture.remove') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="pp-btn-danger">Remove picture</button>
+        </form>
+      {% else %}
+        <p class="pp-status" id="pp-status-text">No profile picture uploaded yet.</p>
+      {% endif %}
+    </div>
+
+    <div>
+      <form class="pp-form" method="post" action="{{ url_for('profile_picture.upload') }}" enctype="multipart/form-data">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <label class="pp-dropzone" id="pp-dropzone" for="pp-file-input">
+          <input
+            class="pp-file-input"
+            id="pp-file-input"
+            type="file"
+            name="picture"
+            accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp"
+            aria-label="Choose image (PNG, JPG, WEBP — max 2 MB)"
+          >
+          <div class="pp-upload-icon-wrap" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="17 8 12 3 7 8"></polyline>
+              <line x1="12" y1="3" x2="12" y2="15"></line>
+            </svg>
+          </div>
+          <div class="pp-drop-title"><span>Click to choose an image</span> or drag and drop</div>
+          <div class="pp-drop-hint">PNG, JPG, JPEG, WEBP &mdash; max 2 MB</div>
+        </label>
+
+        <div class="pp-file-pill" id="pp-file-pill" hidden>
+          <span class="pp-file-name" id="pp-file-name"></span>
+          <span class="pp-file-meta" id="pp-file-meta"></span>
+        </div>
+
+        <div class="pp-actions">
+          <button type="submit" class="pp-btn-primary">Upload</button>
+        </div>
+      </form>
+    </div>
   </div>
-  {% else %}
-  <p>No profile picture uploaded yet.</p>
-  {% endif %}
-
-  <form method="post" action="{{ url_for('profile_picture.upload') }}" enctype="multipart/form-data" style="margin-top: 16px;">
-    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-    <label for="picture">Choose image (PNG, JPG, WEBP — max 2 MB):</label>
-    <input id="picture" type="file" name="picture" accept=".png,.jpg,.jpeg,.webp" required>
-    <button type="submit">Upload</button>
-  </form>
 </section>
+
+<script>
+(function () {
+  const input = document.getElementById('pp-file-input');
+  const zone = document.getElementById('pp-dropzone');
+  const pill = document.getElementById('pp-file-pill');
+  const nameEl = document.getElementById('pp-file-name');
+  const metaEl = document.getElementById('pp-file-meta');
+  const previewImg = document.getElementById('pp-preview-img');
+  const placeholder = document.getElementById('pp-placeholder');
+  const ring = document.getElementById('pp-avatar-ring');
+  const badge = document.getElementById('pp-preview-badge');
+  const maxBytes = 2 * 1024 * 1024;
+  const allowed = ['png', 'jpg', 'jpeg', 'webp'];
+  let activeObjectUrl = null;
+
+  function formatSize(bytes) {
+    if (bytes < 1024) return bytes + ' B';
+    if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+    return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+  }
+
+  function handleFile(file) {
+    if (!file) { pill.hidden = true; badge.hidden = true; ring.classList.remove('is-preview'); return; }
+    const ext = file.name.includes('.') ? file.name.split('.').pop().toLowerCase() : '';
+    pill.hidden = false;
+    nameEl.textContent = file.name;
+    if (!allowed.includes(ext)) {
+      pill.classList.add('is-invalid'); metaEl.textContent = 'Unsupported type';
+      badge.hidden = true; ring.classList.remove('is-preview'); return;
+    }
+    if (file.size > maxBytes) {
+      pill.classList.add('is-invalid'); metaEl.textContent = formatSize(file.size) + ' (max 2 MB)';
+      badge.hidden = true; ring.classList.remove('is-preview'); return;
+    }
+    pill.classList.remove('is-invalid'); metaEl.textContent = formatSize(file.size);
+    if (activeObjectUrl) URL.revokeObjectURL(activeObjectUrl);
+    activeObjectUrl = URL.createObjectURL(file);
+    previewImg.src = activeObjectUrl; previewImg.hidden = false;
+    if (placeholder) placeholder.style.display = 'none';
+    ring.classList.add('is-preview'); badge.hidden = false;
+  }
+
+  input.addEventListener('change', function () { handleFile(input.files && input.files[0]); });
+  ['dragenter', 'dragover'].forEach(function (ev) {
+    zone.addEventListener(ev, function (e) { e.preventDefault(); e.stopPropagation(); zone.classList.add('is-dragover'); });
+  });
+  ['dragleave', 'drop'].forEach(function (ev) {
+    zone.addEventListener(ev, function (e) { e.preventDefault(); e.stopPropagation(); zone.classList.remove('is-dragover'); });
+  });
+  zone.addEventListener('drop', function (e) {
+    const files = e.dataTransfer && e.dataTransfer.files;
+    if (files && files.length) { input.files = files; handleFile(files[0]); }
+  });
+})();
+</script>
 {% endblock %}

@@ -4,7 +4,7 @@
 <section class="card">
   <h1>Create invoice for appointment #{{ appointment.appointment_id }}</h1>
   <p>Patient: {{ appointment.patient_name }} | Doctor: {{ appointment.doctor_name }}</p>
-  <form method="post">
+  <form method="post" action="{{ url_for('billing.create', appointment_id=appointment.appointment_id) }}">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <div id="invoice-lines"><div class="invoice-line">
       <label>Service / item <input name="description" maxlength="255" required></label>

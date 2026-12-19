@@ -174,3 +174,29 @@ class Prescription:
         if role == "doctor":
             return int(header.doctor_id) == int(user_id)
         return False
+
+
+    @staticmethod
+    def format_text_summary(rx):
+        """FR-25: render a prescription dict into a downloadable UTF-8 plain-text summary."""
+        header = rx["header"]
+        issued = (
+            header.issued_at.strftime("%Y-%m-%d %H:%M")
+            if hasattr(header.issued_at, "strftime")
+            else str(header.issued_at)
+        )
+        lines = [
+            f"Prescription #{header.prescription_id}",
+            f"Issued: {issued}",
+            f"Doctor: {header.doctor_name}",
+            f"Patient: {header.patient_name}",
+            "",
+            "Medications:",
+        ]
+        for idx, item in enumerate(rx["items"], start=1):
+            lines.append(
+                f"{idx}. {item.drug_name} - {item.dosage} | {item.frequency} | {item.duration}"
+            )
+        if header.notes:
+            lines.extend(["", f"Notes: {header.notes}"])
+        return "\n".join(lines) + "\n"

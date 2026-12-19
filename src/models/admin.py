@@ -64,7 +64,7 @@ class Admin:
         return db.query("SELECT role, COUNT(*) AS total FROM users GROUP BY role ORDER BY role")
 
     @staticmethod
-    def activity_logs(start=None, end=None, limit=100):
+    def activity_logs(start=None, end=None, limit=100, action=None, user_query=None):
         sql = (
             "SELECT TOP (?) l.log_id, l.created_at, l.action, l.details, u.full_name "
             "FROM activity_logs l LEFT JOIN users u ON u.user_id = l.user_id WHERE 1 = 1"
@@ -76,8 +76,65 @@ class Admin:
         if end:
             sql += " AND CAST(l.created_at AS DATE) <= ?"
             params.append(end)
+        if action and action.strip():
+            sql += " AND l.action = ?"
+            params.append(action.strip())
+        if user_query and user_query.strip():
+            like = "%" + user_query.strip() + "%"
+            sql += " AND (u.full_name LIKE ? OR u.email LIKE ?)"
+            params.extend([like, like])
         sql += " ORDER BY l.created_at DESC, l.log_id DESC"
         return db.query(sql, tuple(params))
+
+    @staticmethod
+    def activity_actions():
+        """FR-22: distinct action names for the admin activity log filter."""
+        rows = db.query("SELECT DISTINCT action FROM activity_logs ORDER BY action")
+        return [row.action for row in rows]
+
+    @staticmethod
+    def list_users(role=None, query=None):
+        """FR-21: list user accounts for admin status management."""
+        sql = (
+            "SELECT user_id, full_name, email, role, is_active, failed_attempts, locked_until "
+            "FROM users WHERE 1 = 1"
+        )
+        params = []
+        valid_roles = ("patient", "doctor", "receptionist", "admin")
+        if role in valid_roles:
+            sql += " AND role = ?"
+            params.append(role)
+        if query and query.strip():
+            like = "%" + query.strip() + "%"
+            sql += " AND (full_name LIKE ? OR email LIKE ?)"
+            params.extend([like, like])
+        sql += " ORDER BY role, full_name"
+        return db.query(sql, tuple(params))
+
+    @staticmethod
+    def set_user_active(user_id, is_active, actor_id):
+        """FR-21: activate or deactivate a user account (prevents self-deactivation)."""
+        target_active = bool(is_active)
+        if int(user_id) == int(actor_id) and not target_active:
+            raise StaffError("err_self_deactivate")
+
+        conn = db.get_connection()
+        try:
+            cur = conn.cursor()
+            cur.execute(
+                "UPDATE users SET is_active = ? WHERE user_id = ?",
+                (1 if target_active else 0, int(user_id)),
+            )
+            if cur.rowcount == 0:
+                conn.rollback()
+                raise LookupError("User not found.")
+            conn.commit()
+            return True
+        except Exception:
+            conn.rollback()
+            raise
+        finally:
+            conn.close()
 
     @staticmethod
     def locked_users():

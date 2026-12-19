@@ -54,3 +54,35 @@ class Doctor:
              WHERE u.is_active = 1
              ORDER BY u.full_name
         """)
+
+
+    @staticmethod
+    def search(specialty_id=None, name=None, min_rating=None, sort_by="name"):
+        """FR-24: search active doctors by specialty, name, and minimum average rating."""
+        sql = (
+            "SELECT * FROM ("
+            f"  SELECT d.user_id AS doctor_id, u.full_name, d.bio,"
+            f"         s.name_en, s.name_ar,"
+            f"         {_RATING_SQL} AS avg_rating,"
+            f"         d.specialty_id"
+            "    FROM doctors d"
+            "    JOIN users u       ON u.user_id = d.user_id"
+            "    JOIN specialties s ON s.specialty_id = d.specialty_id"
+            "   WHERE u.is_active = 1"
+            ") AS doc_results WHERE 1 = 1"
+        )
+        params = []
+        if specialty_id:
+            sql += " AND specialty_id = ?"
+            params.append(int(specialty_id))
+        if name and name.strip():
+            sql += " AND full_name LIKE ?"
+            params.append(f"%{name.strip()}%")
+        if min_rating is not None:
+            sql += " AND avg_rating IS NOT NULL AND avg_rating >= ?"
+            params.append(float(min_rating))
+        if sort_by == "rating":
+            sql += " ORDER BY CASE WHEN avg_rating IS NULL THEN 1 ELSE 0 END, avg_rating DESC, full_name ASC"
+        else:
+            sql += " ORDER BY full_name ASC"
+        return db.query(sql, tuple(params))
