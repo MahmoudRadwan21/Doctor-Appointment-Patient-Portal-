@@ -1,7 +1,6 @@
 ﻿import re
 import unittest
-from src.utils.translations.final_features import TEXTS
-
+from utils.translations.final_features import TEXTS
 
 def _placeholders(text: str) -> set[str]:
     return set(re.findall(r"\{(\w+)\}", text))
