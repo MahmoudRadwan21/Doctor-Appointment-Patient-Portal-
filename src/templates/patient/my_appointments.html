@@ -1,4 +1,4 @@
-{% extends 'base.html' %}
+﻿{% extends 'base.html' %}
 
 {% block title %}
     My appointments
@@ -11,8 +11,14 @@
     <h1>My appointments</h1>
 
     <p>
-        <a href="{{ url_for('medical_history.mine') }}">
+        <a class="btn" href="{{ url_for('medical_history.mine') }}">
             My medical history
+        </a>
+        <a class="btn" href="/prescriptions">
+            View Prescriptions
+        </a>
+        <a class="btn" href="/ratings">
+            Rate Doctor
         </a>
     </p>
 
@@ -82,6 +88,15 @@
                                     </button>
 
                                 </form>
+
+                            {% elif a.status == 'Completed' %}
+
+                                <a class="btn" href="/prescriptions">
+                                    View Prescriptions
+                                </a>
+                                <a class="btn" href="/ratings">
+                                    Rate Doctor
+                                </a>
 
                             {% else %}
 
