@@ -1,68 +1,78 @@
+
 {% extends 'base.html' %}
 {% block title %}{{ t('rec_title') }}{% endblock %}
 {% block content %}
 <section class="card">
-  <h1>{{ t('rec_title') }}</h1>
+    <h1>{{ t('rec_title') }}</h1>
     <p>
-      <a class="btn" href="{{ url_for('receptionist.book_form') }}">{{ t('rec_book_new') }}
-      </a>
+        <a class="btn" href="{{ url_for('receptionist.book_form') }}">{{ t('rec_book_new') }}</a>
     </p>
 
-  <form method="get" action="{{ url_for('receptionist.appointment_list') }}">
-    <label>{{ t('rec_status') }}
-      <select name="status">
-        <option value="">{{ t('rec_all') }}</option>
-        {% for s in statuses %}
-          <option value="{{ s }}" {% if filters.status == s %}selected{% endif %}>{{ s }}</option>
-        {% endfor %}
-      </select>
-    </label>
-    <label>{{ t('rec_doctor') }}
-      <select name="doctor_id">
-        <option value="">{{ t('rec_all') }}</option>
-        {% for d in doctors %}
-          <option value="{{ d.doctor_id }}" {% if filters.doctor_id == d.doctor_id %}selected{% endif %}>{{ d.full_name }}</option>
-        {% endfor %}
-      </select>
-    </label>
-    <label>{{ t('rec_date') }}
-      <input type="date" name="day" value="{{ filters.day }}">
-    </label>
-    <button class="btn" type="submit">{{ t('rec_apply') }}</button>
-  </form>
+    <form method="get" action="{{ url_for('receptionist.appointment_list') }}">
+        <label>{{ t('rec_status') }}
+            <select name="status">
+                <option value="">{{ t('rec_all') }}</option>
+                {% for s in statuses %}
+                    <option value="{{ s }}" {% if filters.status == s %}selected{% endif %}>{{ s }}</option>
+                {% endfor %}
+            </select>
+        </label>
 
-  {% if appointments %}
-  <table>
-    <thead>
-      <tr>
-        <th>#</th><th>{{ t('rec_patient') }}</th><th>{{ t('rec_doctor') }}</th>
-        <th>{{ t('rec_when') }}</th><th>{{ t('rec_type') }}</th>
-        <th>{{ t('rec_status') }}</th><th>{{ t('rec_action') }}</th>
-      </tr>
-    </thead>
-    <tbody>
-      {% for a in appointments %}
-      <tr>
-        <td>{{ a.appointment_id }}</td>
-        <td>{{ a.patient_name }}</td>
-        <td>{{ a.doctor_name }}</td>
-        <td>{{ a.start_time.strftime('%Y-%m-%d %H:%M') }}</td>
-        <td>{{ a.type }}</td>
-        <td>{{ a.status }}</td>
-        <td>
-          {% if a.status == 'Scheduled' and a.start_time > now %}
-          <form method="post" action="{{ url_for('appointment.cancel', appointment_id=a.appointment_id) }}">
-            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-            <button class="btn btn-danger" type="submit">{{ t('rec_cancel') }}</button>
-          </form>
-          {% endif %}
-        </td>
-      </tr>
-      {% endfor %}
-    </tbody>
-  </table>
-  {% else %}
-    <p>{{ t('rec_none') }}</p>
-  {% endif %}
+        <label>{{ t('rec_doctor') }}
+            <select name="doctor_id">
+                <option value="">{{ t('rec_all') }}</option>
+                {% for d in doctors %}
+                    <option value="{{ d.doctor_id }}" {% if filters.doctor_id == d.doctor_id %}selected{% endif %}>{{ d.full_name }}</option>
+                {% endfor %}
+            </select>
+        </label>
+
+        <label>{{ t('rec_date') }}
+            <input type="date" name="day" value="{{ filters.day }}">
+        </label>
+
+        <button class="btn" type="submit">{{ t('rec_apply') }}</button>
+    </form>
+
+    {% if appointments %}
+    <table>
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>{{ t('rec_patient') }}</th>
+                <th>{{ t('rec_doctor') }}</th>
+                <th>{{ t('rec_when') }}</th>
+                <th>{{ t('rec_type') }}</th>
+                <th>{{ t('rec_status') }}</th>
+                <th>{{ t('rec_action') }}</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for a in appointments %}
+            <tr>
+                <td>{{ a.appointment_id }}</td>
+                <td>{{ a.patient_name }}</td>
+                <td>{{ a.doctor_name }}</td>
+                <td>{{ a.start_time.strftime('%Y-%m-%d %H:%M') }}</td>
+                <td>{{ a.type }}</td>
+                <td>{{ a.status }}</td>
+                <td>
+                    {% if a.status == 'Scheduled' and a.start_time > now %}
+                    <form method="post" action="{{ url_for('appointment.cancel', appointment_id=a.appointment_id) }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button class="btn btn-danger" type="submit">{{ t('rec_cancel') }}</button>
+                    </form>
+
+                    <a class="btn" href="{{ url_for('receptionist.reschedule_form', appointment_id=a.appointment_id) }}">{{ t('rec_reschedule') }}</a>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+        <p>{{ t('rec_none') }}</p>
+    {% endif %}
 </section>
 {% endblock %}

@@ -50,3 +50,16 @@ EventPublisher.subscribe(
         f"Follow-up #{p['follow_up_id']} reviewed",
     ),
 )
+
+
+EventPublisher.subscribe(
+    "appointment_rescheduled", NotificationService.appointment_rescheduled
+)
+EventPublisher.subscribe(
+    "appointment_rescheduled",
+    lambda p: ActivityLogger.log(
+        p["actor_id"],
+        "appointment_rescheduled",
+        f"Appointment #{p['appointment_id']} rescheduled to {p['new_start']:%Y-%m-%d %H:%M}",
+    ),
+)

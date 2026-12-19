@@ -219,3 +219,69 @@ class Appointment:
             params.append(day)
         sql += " ORDER BY s.start_time DESC"
         return db.query(sql, tuple(params))
+
+
+    @staticmethod
+    def reschedule(aid, new_slot_id, actor_id, now=None):
+        """FR-12: move a scheduled appointment to a free slot of the same doctor."""
+        now = now or datetime.now()
+        conn = db.get_connection()
+        payload = None
+        try:
+            cur = conn.cursor()
+            cur.execute(
+                "SELECT a.patient_id, a.slot_id, a.status, s.doctor_id, s.start_time "
+                "FROM appointments a WITH (UPDLOCK, ROWLOCK) "
+                "JOIN slots s ON s.slot_id = a.slot_id "
+                "WHERE a.appointment_id = ?",
+                (aid,),
+            )
+            row = cur.fetchone()
+            if row is None:
+                raise LookupError("Appointment not found")
+            patient, old_slot, status, doctor, old_start = row
+            if status != "Scheduled":
+                raise InvalidStateError("Only scheduled appointments can be rescheduled.")
+            if old_start <= now:
+                raise InvalidStateError("Past appointments cannot be rescheduled.")
+            if int(new_slot_id) == int(old_slot):
+                raise SlotUnavailableError("Choose a different slot")
+
+            new = Slot.lock_for_booking(cur, new_slot_id)
+            if (
+                new is None
+                or new.status != "Available"
+                or new.start_time <= now
+                or int(new.doctor_id) != int(doctor)
+            ):
+                raise SlotUnavailableError("Slot is no longer available")
+
+            cur.execute(
+                "UPDATE appointments SET slot_id = ? "
+                "WHERE appointment_id = ? AND status = 'Scheduled'",
+                (new_slot_id, aid),
+            )
+            if cur.rowcount != 1:
+                raise InvalidStateError("Appointment is no longer scheduled")
+            Slot.mark_booked(cur, new_slot_id)
+            if not Slot.release_booked(cur, old_slot):
+                raise InvalidStateError("Booked slot could not be released")
+            conn.commit()
+            payload = {
+                "appointment_id": aid,
+                "patient_id": patient,
+                "doctor_id": doctor,
+                "actor_id": actor_id,
+                "old_start": old_start,
+                "new_start": new.start_time,
+            }
+        except pyodbc.IntegrityError as e:
+            conn.rollback()
+            raise SlotUnavailableError("Slot is no longer available") from e
+        except Exception:
+            conn.rollback()
+            raise
+        finally:
+            conn.close()
+        EventPublisher.publish("appointment_rescheduled", payload)
+        return payload
