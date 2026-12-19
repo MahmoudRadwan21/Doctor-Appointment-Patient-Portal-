@@ -1,4 +1,4 @@
-﻿{% extends 'base.html' %}
+{% extends 'base.html' %}
 
 {% block title %}
     My appointments
@@ -14,11 +14,11 @@
         <a class="btn" href="{{ url_for('medical_history.mine') }}">
             My medical history
         </a>
-        <a class="btn" href="/prescriptions">
-            View Prescriptions
+        <a class="btn" href="{{ url_for('prescription.my_prescriptions') }}">
+            {{ t('my_prescriptions') }}
         </a>
-        <a class="btn" href="/ratings">
-            Rate Doctor
+        <a class="btn" href="{{ url_for('rating.index') }}">
+            {{ t('my_ratings') }}
         </a>
     </p>
 
@@ -91,11 +91,11 @@
 
                             {% elif a.status == 'Completed' %}
 
-                                <a class="btn" href="/prescriptions">
-                                    View Prescriptions
+                                <a class="btn" href="{{ url_for('prescription.my_prescriptions') }}">
+                                    {{ t('my_prescriptions') }}
                                 </a>
-                                <a class="btn" href="/ratings">
-                                    Rate Doctor
+                                <a class="btn" href="{{ url_for('rating.index') }}">
+                                    {{ t('my_ratings') }}
                                 </a>
 
                             {% else %}
