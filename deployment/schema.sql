@@ -198,10 +198,11 @@ GO
 SELECT name FROM sys.tables ORDER BY name;
 
 CREATE TABLE favorite_doctors (
-    patient_id INT NOT NULL REFERENCES patients(patient_id),
-    doctor_id INT NOT NULL REFERENCES doctors(doctor_id),
+    patient_id INT NOT NULL REFERENCES users(user_id),
+    doctor_id INT NOT NULL REFERENCES users(user_id),
     created_at DATETIME2 NOT NULL DEFAULT SYSDATETIME(),
     PRIMARY KEY (patient_id, doctor_id)
 );
+GO
 
 ALTER TABLE users ADD profile_picture NVARCHAR(255) NULL;
