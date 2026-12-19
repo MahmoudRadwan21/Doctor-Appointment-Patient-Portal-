@@ -13,6 +13,15 @@ class Config:
     TESTING = False
     DEBUG = False
 
+    # FR-20: Optional SMTP email delivery (disabled by default; CI/Docker-safe)
+    MAIL_ENABLED = os.getenv("MAIL_ENABLED", "false").lower() == "true"
+    MAIL_HOST = os.getenv("MAIL_HOST", "")
+    MAIL_PORT = int(os.getenv("MAIL_PORT", "587"))
+    MAIL_USERNAME = os.getenv("MAIL_USERNAME", "")
+    MAIL_PASSWORD = os.getenv("MAIL_PASSWORD", "")
+    MAIL_FROM = os.getenv("MAIL_FROM", "noreply@clinicportal.local")
+    MAIL_USE_TLS = os.getenv("MAIL_USE_TLS", "true").lower() == "true"
+
 
 class DevelopmentConfig(Config):
     DEBUG = True
@@ -20,6 +29,7 @@ class DevelopmentConfig(Config):
 
 class TestingConfig(Config):
     TESTING = True
+    MAIL_ENABLED = False
 
 
 class ProductionConfig(Config):

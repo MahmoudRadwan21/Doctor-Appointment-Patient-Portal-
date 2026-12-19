@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block title %}{{ t('rec_reschedule_title') }}{% endblock %}
+{% block content %}
+<section class="card">
+  <h1>{{ t('rec_reschedule_title') }}</h1>
+  <p><a href="{{ url_for('receptionist.appointment_list') }}">&lt; {{ t('rec_back') }}</a></p>
+
+  <p>#{{ appointment.appointment_id }}
+     — {{ t('rec_patient') }}: {{ patient.full_name if patient else '-' }}
+     — {{ t('rec_doctor') }}: {{ doctor.full_name if doctor else '-' }}</p>
+  <p>{{ t('rec_current_time') }}: {{ appointment.start_time.strftime('%Y-%m-%d %H:%M') }}</p>
+
+  <form method="get" action="{{ url_for('receptionist.reschedule_form', appointment_id=appointment.appointment_id) }}">
+    <label>{{ t('rec_date') }}
+      <input type="date" name="day" value="{{ day }}">
+    </label>
+    <button class="btn" type="submit">{{ t('rec_show_slots') }}</button>
+  </form>
+
+  <h2>{{ t('rec_step_slot') }} ({{ day }})</h2>
+  {% if slots %}
+  <form method="post" action="{{ url_for('receptionist.reschedule', appointment_id=appointment.appointment_id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="day" value="{{ day }}">
+    <fieldset>
+      {% for slot in slots %}
+      <label>
+        <input type="radio" name="slot_id" value="{{ slot.slot_id }}" required
+               {% if slot.status != 'Available' or slot.start_time <= now %}disabled{% endif %}>
+        {{ slot.start_time.strftime('%H:%M') }} ({{ slot.status }})
+      </label>
+      {% endfor %}
+    </fieldset>
+    <button class="btn" type="submit">{{ t('rec_confirm_reschedule') }}</button>
+  </form>
+  {% else %}
+    <p>{{ t('rec_no_slots') }}</p>
+  {% endif %}
+</section>
+{% endblock %}

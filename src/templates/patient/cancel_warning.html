@@ -31,7 +31,7 @@
 
     </form>
 
-    <a href="{{ url_for('appointment.my_appointments') }}">
+    <a href="{% if session.get('role') == 'receptionist' %}{{ url_for('receptionist.appointment_list') }}{% else %}{{ url_for('appointment.my_appointments') }}{% endif %}">
         Do not cancel
     </a>
 

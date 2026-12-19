@@ -35,7 +35,7 @@ def book():
     ):
         abort(400)
     try:
-        Appointment.book(session["user_id"], slot_id, kind, reason or None)
+        Appointment.book(session["user_id"], slot_id, kind, reason or None, doctor_id=doctor_id)
     except SlotUnavailableError:
         flash("This slot is no longer free, please choose another one", "error")
         return redirect(
@@ -95,3 +95,37 @@ def cancel(appointment_id):
     else:
         flash("Appointment cancelled successfully.", "success")
     return back_after_cancel()
+@bp.get("/doctor")
+@role_required("doctor")
+def doctor_appointments():
+    return render_template(
+        "doctor/appointments.html",
+        appointments=Appointment.list_for_doctor(session["user_id"]),
+        now=datetime.now(),
+    )
+
+
+@bp.post("/<int:appointment_id>/status")
+@role_required("doctor")
+def update_appointment_status(appointment_id):
+    new_status = request.form.get("status", "")
+
+    if new_status not in ("Completed", "No-Show"):
+        abort(400)
+
+    try:
+        Appointment.update_status(
+            appointment_id,
+            session["user_id"],
+            new_status,
+        )
+    except AppointmentAccessError:
+        abort(403)
+    except LookupError:
+        abort(404)
+    except InvalidStateError as error:
+        flash(str(error), "error")
+    else:
+        flash("Appointment status updated successfully.", "success")
+
+    return redirect(url_for("appointment.doctor_appointments"))

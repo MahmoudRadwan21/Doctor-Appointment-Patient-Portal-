@@ -26,6 +26,10 @@ class AccountLockedError(Exception):
         self.seconds = seconds
 
 
+class AccountInactiveError(Exception):
+    pass
+
+
 class User:
     @staticmethod
     def check_password_rules(password, confirm):
@@ -45,7 +49,7 @@ class User:
     def find_by_email(email):
         rows = db.query(
             "SELECT user_id, full_name, email, password_hash, role, preferred_language, "
-            "failed_attempts, locked_until, must_change_password "
+            "failed_attempts, locked_until, must_change_password, is_active "
             "FROM users WHERE email = ?",
             (email.strip().lower(),),
         )
@@ -67,11 +71,26 @@ class User:
         return cursor.fetchone()[0]
 
     @staticmethod
-    def register_patient(full_name, email, password, phone, date_of_birth, gender):
+    def register_patient(
+        full_name,
+        email,
+        password,
+        phone,
+        date_of_birth,
+        gender,
+        must_change_password=False,
+    ):
         conn = db.get_connection()
         try:
             cursor = conn.cursor()
-            user_id = User.create(cursor, full_name, email, password, "patient")
+            user_id = User.create(
+                cursor,
+                full_name,
+                email,
+                password,
+                "patient",
+                must_change_password=must_change_password,
+            )
             cursor.execute(
                 "INSERT INTO patients (user_id, phone, date_of_birth, gender, consent_at) "
                 "VALUES (?, ?, ?, ?, ?)",
@@ -107,6 +126,9 @@ class User:
             if seconds:
                 raise AccountLockedError(seconds)
             raise InvalidCredentialsError()
+
+        if not user.is_active:
+            raise AccountInactiveError()
 
         User.reset_attempts(user.user_id)
         ActivityLogger.log(user.user_id, "login_success")

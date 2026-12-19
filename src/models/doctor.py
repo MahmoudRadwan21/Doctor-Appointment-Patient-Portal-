@@ -42,3 +42,15 @@ class Doctor:
     def get_average_rating(doctor_id):
         d = Doctor.find_by_id(doctor_id)
         return round(d["avg_rating"], 1) if d and d["avg_rating"] is not None else None
+
+
+    @staticmethod
+    def list_all():
+        """FR-12: active doctors, for the receptionist's filter."""
+        return db.query("""
+            SELECT d.user_id AS doctor_id, u.full_name
+              FROM doctors d
+              JOIN users u ON u.user_id = d.user_id
+             WHERE u.is_active = 1
+             ORDER BY u.full_name
+        """)

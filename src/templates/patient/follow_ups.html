@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container">
+    <h1>My Follow-ups</h1>
+
+    {% if follow_ups %}
+        {% for item in follow_ups %}
+            <div class="card mb-3 p-3">
+                <h3>Follow-up #{{ item.follow_up_id }}</h3>
+
+                <p><strong>Appointment:</strong> #{{ item.appointment_id }}</p>
+                <p><strong>Doctor:</strong> {{ item.doctor_name }}</p>
+                <p><strong>Due date:</strong> {{ item.due_date }}</p>
+                <p><strong>Instructions:</strong> {{ item.instructions }}</p>
+                <p><strong>Status:</strong> {{ item.status }}</p>
+
+                {% if item.status == "Pending" %}
+                    <form method="POST"
+                          action="{{ url_for('follow_up.submit_report', follow_up_id=item.follow_up_id) }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                        <label for="symptoms-{{ item.follow_up_id }}">
+                            Progress report / Current symptoms
+                        </label>
+                        <textarea
+                            id="symptoms-{{ item.follow_up_id }}"
+                            name="symptoms"
+                            class="form-control"
+                            maxlength="2000"
+                            required></textarea>
+
+                        <button type="submit" class="btn btn-primary mt-2">
+                            Submit Report
+                        </button>
+                    </form>
+
+                {% elif item.status == "Reported" %}
+                    <p><strong>Your report:</strong> {{ item.symptoms }}</p>
+                    <p>Waiting for the doctor to review your report.</p>
+
+                {% elif item.status == "Reviewed" %}
+                    <p><strong>Your report:</strong> {{ item.symptoms }}</p>
+                    <p><strong>Doctor's response:</strong> {{ item.doctor_response }}</p>
+                    <p><strong>Reviewed at:</strong> {{ item.reviewed_at }}</p>
+                {% endif %}
+            </div>
+        {% endfor %}
+    {% else %}
+        <p>You don't have any follow-ups yet.</p>
+    {% endif %}
+</div>
+{% endblock %}
