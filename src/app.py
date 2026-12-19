@@ -118,9 +118,13 @@ def register_error_handlers(app):
 
 def register_blueprints(app):
     folder = os.path.join(os.path.dirname(__file__), "controllers")
-    for module_info in pkgutil.iter_modules([folder]):
-        module = importlib.import_module("controllers." + module_info.name)
-        app.register_blueprint(module.bp)
+    for module_info in pkgutil.walk_packages([folder], prefix="controllers."):
+        if module_info.ispkg:
+            continue
+        module = importlib.import_module(module_info.name)
+        bp = getattr(module, "bp", None)
+        if bp is not None:
+            app.register_blueprint(bp)
 
 
 if __name__ == "__main__":
