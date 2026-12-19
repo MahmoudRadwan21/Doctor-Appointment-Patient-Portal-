@@ -1,15 +1,27 @@
 from datetime import date, datetime
 
-from flask import Blueprint, abort, flash, render_template, request
+from flask import (
+    Blueprint, abort, flash, redirect, render_template, request, url_for,
+)
 
 from models.appointment import Appointment
 from models.doctor import Doctor
+from models.errors import SlotUnavailableError
+from models.patient import Patient
+from models.slot import Slot
 from utils.decorators import role_required
 from utils.translation import t
 
 bp = Blueprint("receptionist", __name__, url_prefix="/reception")
 
 STATUSES = ("Scheduled", "Completed", "Cancelled", "No-Show")
+
+
+def parse_day(text):
+    try:
+        return date.fromisoformat(text)
+    except ValueError:
+        return date.today()
 
 
 @bp.get("/appointments")
@@ -37,3 +49,68 @@ def appointment_list():
         filters={"status": status, "doctor_id": doctor_id, "day": day_text},
         now=datetime.now(),
     )
+
+
+@bp.get("/book")
+@role_required("receptionist")
+def book_form():
+    """FR-12: book on behalf of a patient (search, pick doctor/day, pick slot)."""
+    q = request.args.get("q", "").strip()
+    patient_id = request.args.get("patient_id", type=int)
+    doctor_id = request.args.get("doctor_id", type=int)
+    day = parse_day(request.args.get("day", ""))
+
+    patients = Patient.search(q) if q else []
+    patient = Patient.find_by_id(patient_id) if patient_id else None
+    if patient_id and patient is None:
+        flash(t("rec_patient_not_found"), "error")
+
+    slots = []
+    if patient and doctor_id:
+        slots = Slot.find_available(doctor_id, day)
+
+    return render_template(
+        "receptionist/book.html",
+        q=q,
+        patients=patients,
+        patient=patient,
+        doctors=Doctor.list_all(),
+        doctor_id=doctor_id,
+        day=day,
+        slots=slots,
+        now=datetime.now(),
+    )
+
+
+@bp.post("/book")
+@role_required("receptionist")
+def book():
+    patient_id = request.form.get("patient_id", type=int)
+    doctor_id = request.form.get("doctor_id", type=int)
+    slot_id = request.form.get("slot_id", type=int)
+    kind = request.form.get("type")
+    reason = request.form.get("reason", "").strip()
+    day = request.form.get("day", "")
+    if (
+        None in (patient_id, doctor_id, slot_id)
+        or kind not in ("In-person", "Online")
+        or len(reason) > 500
+    ):
+        abort(400)
+    if Patient.find_by_id(patient_id) is None:
+        abort(404)
+
+    try:
+        Appointment.book(
+            patient_id, slot_id, kind, reason or None, doctor_id=doctor_id
+        )
+    except SlotUnavailableError:
+        flash(t("rec_slot_taken"), "error")
+        return redirect(
+            url_for(
+                "receptionist.book_form",
+                patient_id=patient_id, doctor_id=doctor_id, day=day,
+            )
+        )
+    flash(t("rec_booked"), "success")
+    return redirect(url_for("receptionist.appointment_list"))

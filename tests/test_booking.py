@@ -106,3 +106,18 @@ def test_block_and_release(data):
     assert Slot.release(slot_id, doctor)
     Appointment.book(patient, slot_id, "Online")
     assert not Slot.block(slot_id, doctor)
+
+
+
+def test_booking_with_wrong_doctor_is_rejected(data):
+    doctor, patient = data
+    slot_id = first_slot(doctor)
+    with pytest.raises(SlotUnavailableError):
+        Appointment.book(patient, slot_id, "Online", doctor_id=doctor + 1)
+    assert Slot.find_available(doctor, DAY)[0].status == "Available"
+
+
+def test_booking_with_matching_doctor_succeeds(data):
+    doctor, patient = data
+    slot_id = first_slot(doctor)
+    assert Appointment.book(patient, slot_id, "Online", doctor_id=doctor)

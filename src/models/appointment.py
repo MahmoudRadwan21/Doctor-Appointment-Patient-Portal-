@@ -13,7 +13,7 @@ from models.slot import Slot
 
 class Appointment:
     @staticmethod
-    def book(patient_id, slot_id, appointment_type, reason=None):
+    def book(patient_id, slot_id, appointment_type, reason=None, doctor_id=None):
         conn = db.get_connection()
         try:
             cur = conn.cursor()
@@ -22,6 +22,7 @@ class Appointment:
                 slot is None
                 or slot.status != "Available"
                 or slot.start_time <= datetime.now()
+                or (doctor_id is not None and int(slot.doctor_id) != int(doctor_id))
             ):
                 raise SlotUnavailableError("Slot is no longer available")
             Slot.mark_booked(cur, slot_id)

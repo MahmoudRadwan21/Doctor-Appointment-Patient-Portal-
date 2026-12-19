@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+{% block title %}{{ t('rec_book_title') }}{% endblock %}
+{% block content %}
+<section class="card">
+  <h1>{{ t('rec_book_title') }}</h1>
+  <p><a href="{{ url_for('receptionist.appointment_list') }}">&lt; {{ t('rec_back') }}</a></p>
+
+  <h2>1. {{ t('rec_step_patient') }}</h2>
+  <form method="get" action="{{ url_for('receptionist.book_form') }}">
+    <input type="text" name="q" value="{{ q }}" placeholder="{{ t('rec_search_hint') }}">
+    <button class="btn" type="submit">{{ t('rec_search') }}</button>
+  </form>
+
+  {% if q %}
+    {% if patients %}
+    <ul>
+      {% for p in patients %}
+      <li>
+        {{ p.full_name }} — {{ p.email }}{% if p.phone %} — {{ p.phone }}{% endif %}
+        <a href="{{ url_for('receptionist.book_form', patient_id=p.user_id, doctor_id=doctor_id, day=day) }}">{{ t('rec_select') }}</a>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+      <p>{{ t('rec_no_patients') }}</p>
+    {% endif %}
+  {% endif %}
+
+  {% if patient %}
+  <p><strong>{{ t('rec_patient') }}:</strong> {{ patient.full_name }} ({{ patient.email }})</p>
+
+  <h2>2. {{ t('rec_step_doctor') }}</h2>
+  <form method="get" action="{{ url_for('receptionist.book_form') }}">
+    <input type="hidden" name="patient_id" value="{{ patient.user_id }}">
+    <label>{{ t('rec_doctor') }}
+      <select name="doctor_id" required>
+        <option value="">--</option>
+        {% for d in doctors %}
+          <option value="{{ d.doctor_id }}" {% if doctor_id == d.doctor_id %}selected{% endif %}>{{ d.full_name }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>{{ t('rec_date') }}
+      <input type="date" name="day" value="{{ day }}">
+    </label>
+    <button class="btn" type="submit">{{ t('rec_show_slots') }}</button>
+  </form>
+
+    {% if doctor_id %}
+    <h2>3. {{ t('rec_step_slot') }} ({{ day }})</h2>
+      {% if slots %}
+      <form method="post" action="{{ url_for('receptionist.book') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="patient_id" value="{{ patient.user_id }}">
+        <input type="hidden" name="doctor_id" value="{{ doctor_id }}">
+        <input type="hidden" name="day" value="{{ day }}">
+
+        <fieldset>
+          {% for slot in slots %}
+          <label>
+            <input type="radio" name="slot_id" value="{{ slot.slot_id }}" required
+                   {% if slot.status != 'Available' or slot.start_time <= now %}disabled{% endif %}>
+            {{ slot.start_time.strftime('%H:%M') }} ({{ slot.status }})
+          </label>
+          {% endfor %}
+        </fieldset>
+
+        <label>{{ t('rec_type') }}
+          <select name="type">
+            <option value="In-person">In-person</option>
+            <option value="Online">Online</option>
+          </select>
+        </label>
+        <label>{{ t('rec_reason') }}
+          <textarea name="reason" maxlength="500"></textarea>
+        </label>
+        <button class="btn" type="submit">{{ t('rec_confirm_booking') }}</button>
+      </form>
+      {% else %}
+        <p>{{ t('rec_no_slots') }}</p>
+      {% endif %}
+    {% endif %}
+  {% endif %}
+</section>
+{% endblock %}
