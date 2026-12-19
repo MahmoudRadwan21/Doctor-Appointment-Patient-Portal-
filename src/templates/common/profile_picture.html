@@ -1,259 +1,179 @@
 {% extends "base.html" %}
-{% block title %}Profile Picture{% endblock %}
+{% block title %}{{ t('pp_title') }}{% endblock %}
 {% block content %}
 <style>
-  .pp-shell {
-    max-width: 780px;
-    margin: 28px auto;
-    background: #ffffff;
-    border: 1px solid #e2e8f0;
-    border-top: 4px solid #1d5fa7;
-    border-radius: 16px;
-    box-shadow: 0 12px 32px rgba(10, 37, 64, 0.08);
-    padding: 28px 32px;
-  }
-  .pp-header {
-    padding-bottom: 18px;
-    margin-bottom: 24px;
-    border-bottom: 1px solid #eef2f7;
-  }
-  .pp-header h1 {
-    margin: 0 0 6px 0;
-    font-size: 1.65rem;
-    font-weight: 700;
-    color: #0a2540;
-    letter-spacing: -0.02em;
-  }
-  .pp-shell p.pp-subtitle {
-    margin: 0;
-    padding: 0;
-    border: 0;
-    background: transparent;
-    box-shadow: none;
-    color: #64748b;
-    font-size: 0.94rem;
-    line-height: 1.5;
-  }
-  .pp-grid {
-    display: grid;
-    grid-template-columns: 220px 1fr;
-    gap: 28px;
-    align-items: center;
-  }
-  @media (max-width: 680px) {
-    .pp-shell { padding: 22px 18px; margin: 14px auto; }
-    .pp-grid { grid-template-columns: 1fr; gap: 22px; }
-  }
-  .pp-preview-col {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-    gap: 12px;
-  }
-  .pp-avatar-ring {
-    position: relative;
-    width: 148px;
-    height: 148px;
-    border-radius: 50%;
-    background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
-    box-shadow: 0 0 0 5px #f1f5f9, 0 10px 24px rgba(29, 95, 167, 0.14);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    overflow: hidden;
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
-  }
-  .pp-avatar-ring.is-preview {
-    box-shadow: 0 0 0 4px #bfdbfe, 0 10px 24px rgba(29, 95, 167, 0.22);
-    transform: scale(1.02);
-  }
-  .pp-avatar-img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .pp-placeholder-icon { width: 64px; height: 64px; color: #3b82f6; opacity: 0.85; }
-  .pp-shell p.pp-status {
-    margin: 0; padding: 0; border: 0; background: transparent;
-    box-shadow: none; color: #64748b; font-size: 0.84rem; line-height: 1.4;
-  }
-  .pp-badge {
-    display: inline-flex; align-items: center; gap: 5px;
-    padding: 3px 10px; border-radius: 999px;
-    background: #dbeafe; color: #1e40af; font-size: 0.76rem; font-weight: 600;
-  }
-  .pp-badge[hidden] { display: none; }
-  .pp-shell form.pp-form {
-    margin: 0; padding: 0; border: 0; border-inline-start: 0;
-    background: transparent; box-shadow: none; border-radius: 0; display: block;
-  }
-  .pp-dropzone {
-    position: relative; display: flex; flex-direction: column;
-    align-items: center; justify-content: center; text-align: center;
-    padding: 28px 20px; border: 2px dashed #cbd5e1; border-radius: 14px;
-    background: #f8fafc; cursor: pointer;
-    transition: border-color 0.2s ease, background-color 0.2s ease;
-  }
-  .pp-dropzone:hover, .pp-dropzone.is-dragover { border-color: #1d5fa7; background: #eff6ff; }
-  .pp-dropzone:focus-within { border-color: #1d5fa7; box-shadow: 0 0 0 4px rgba(29, 95, 167, 0.14); }
-  .pp-file-input {
-    position: absolute; inset: 0; width: 100% !important; height: 100% !important;
-    opacity: 0; margin: 0 !important; padding: 0 !important; border: 0 !important; cursor: pointer;
-  }
-  .pp-upload-icon-wrap {
-    width: 48px; height: 48px; border-radius: 50%;
-    background: #e0edff; color: #1d5fa7;
-    display: flex; align-items: center; justify-content: center; margin-bottom: 12px;
-  }
-  .pp-drop-title { font-size: 0.98rem; font-weight: 600; color: #0f172a; margin-bottom: 4px; }
-  .pp-drop-title span { color: #1d5fa7; text-decoration: underline; text-underline-offset: 2px; }
-  .pp-drop-hint { font-size: 0.82rem; color: #64748b; }
-  .pp-file-pill {
-    margin-top: 14px; padding: 9px 14px; border-radius: 10px;
-    background: #f1f5f9; border: 1px solid #e2e8f0; color: #0f172a; font-size: 0.86rem;
-    display: flex; align-items: center; justify-content: space-between; gap: 10px;
-  }
-  .pp-file-pill[hidden] { display: none; }
-  .pp-file-pill.is-invalid { background: #fef2f2; border-color: #fecaca; color: #b91c1c; }
-  .pp-file-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .pp-file-meta { color: #64748b; font-size: 0.8rem; flex-shrink: 0; }
-  .pp-file-pill.is-invalid .pp-file-meta { color: #b91c1c; }
-  .pp-actions { margin-top: 18px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-  .pp-btn-primary {
-    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-    padding: 10px 22px; border: 0; border-radius: 10px;
-    background: linear-gradient(135deg, #1d5fa7 0%, #0f3d73 100%);
-    color: #ffffff; font-size: 0.94rem; font-weight: 600; cursor: pointer;
-    box-shadow: 0 4px 12px rgba(29, 95, 167, 0.24);
-  }
-  .pp-btn-primary:hover { filter: brightness(1.06); }
-  .pp-btn-danger {
-    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-    padding: 7px 14px; border: 1px solid #fecaca; border-radius: 9px;
-    background: #ffffff; color: #b91c1c; font-size: 0.84rem; font-weight: 600; cursor: pointer;
-  }
-  .pp-btn-danger:hover { background: #fef2f2; border-color: #f87171; }
+.pp-card{max-width:740px;margin:20px auto}
+.pp-head{margin-bottom:22px;padding-bottom:16px;border-bottom:1px solid var(--border-default)}
+.pp-head h1{margin:0 0 6px;font-size:1.5rem}
+.pp-head p{margin:0;color:var(--text-muted);font-size:.92rem}
+.pp-layout{display:grid;grid-template-columns:180px 1fr;gap:28px;align-items:start}
+@media(max-width:640px){.pp-layout{grid-template-columns:1fr;gap:20px}}
+.pp-preview-col{display:flex;flex-direction:column;align-items:center;gap:12px}
+.pp-avatar{position:relative;width:148px;height:148px;border-radius:50%;overflow:hidden;background:var(--brand-tint);border:2px solid var(--border-default);box-shadow:var(--shadow-sm);display:flex;align-items:center;justify-content:center;user-select:none;touch-action:none}
+.pp-avatar.is-editing{border-color:var(--brand-primary);cursor:grab}
+.pp-avatar.is-editing:active{cursor:grabbing}
+.pp-avatar img,.pp-avatar canvas{width:100%;height:100%;object-fit:cover;display:block}
+.pp-placeholder{width:62px;height:62px;color:var(--brand-primary);opacity:.55}
+.pp-edit-tools{width:100%;display:flex;flex-direction:column;gap:8px}
+.pp-edit-tools[hidden]{display:none}
+.pp-zoom{display:flex;align-items:center;gap:8px;font-size:.8rem;color:var(--text-muted)}
+.pp-zoom input[type=range]{flex:1;margin:0;padding:0;border:0;box-shadow:none;accent-color:var(--brand-primary)}
+.pp-mini-btns{display:flex;gap:6px}
+.pp-mini-btn{flex:1;padding:5px 8px;border-radius:6px;border:1px solid var(--border-default);background:#fff;color:var(--text-primary);font:inherit;font-size:.78rem;font-weight:600;cursor:pointer}
+.pp-mini-btn:hover{background:var(--bg-subtle);border-color:var(--brand-primary);color:var(--brand-primary)}
+.pp-hint{font-size:.78rem;color:var(--text-muted);text-align:center;margin:0}
+.pp-card form{margin:0;padding:0;border:0;background:transparent;box-shadow:none;border-radius:0;display:block}
+.pp-drop{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:26px 20px;text-align:center;border:1.5px dashed var(--border-strong,#cbd5e1);border-radius:10px;background:var(--bg-subtle);cursor:pointer;transition:border-color .15s,background-color .15s}
+.pp-drop:hover,.pp-drop.dragover{border-color:var(--brand-primary);background:var(--brand-tint)}
+.pp-drop svg{color:var(--brand-primary);opacity:.85}
+.pp-drop strong{font-size:.94rem;color:var(--text-primary)}
+.pp-drop span{font-size:.82rem;color:var(--text-muted)}
+.pp-file{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;margin:0}
+.pp-file-info{margin-top:12px;padding:10px 12px;border-radius:8px;background:var(--bg-subtle);border:1px solid var(--border-default);display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:.84rem;color:var(--text-primary)}
+.pp-file-info[hidden]{display:none}
+.pp-file-meta{color:var(--text-muted);font-size:.8rem;white-space:nowrap}
+.pp-err{margin-top:10px;padding:9px 12px;border-radius:8px;background:var(--danger-bg,#fef2f2);border:1px solid var(--danger-border,#fecaca);color:var(--danger-text,#b91c1c);font-size:.85rem;font-weight:600}
+.pp-err[hidden]{display:none}
+.pp-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:18px}
+.pp-actions .btn{margin-top:0}
+.pp-btn-cancel{padding:9px 14px;border-radius:8px;border:1px solid var(--border-default);background:#fff;color:var(--text-secondary);font:inherit;font-size:.88rem;font-weight:600;cursor:pointer}
+.pp-btn-cancel:hover{background:var(--bg-subtle)}
+.pp-btn-cancel[hidden]{display:none}
+.pp-remove-row{margin-top:16px;padding-top:14px;border-top:1px solid var(--border-default);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.pp-remove-row span{font-size:.84rem;color:var(--text-muted)}
+.pp-btn-remove{padding:7px 14px;border-radius:8px;border:1px solid var(--danger-border,#fecaca);background:transparent;color:var(--danger-text,#c53030);font:inherit;font-size:.85rem;font-weight:600;cursor:pointer}
+.pp-btn-remove:hover{background:var(--danger-bg,#fef2f2)}
 </style>
 
-<section class="pp-shell">
-  <header class="pp-header">
-    <h1>Profile Picture</h1>
-    <p class="pp-subtitle">Upload a clear photo to personalize your portal account (PNG, JPG, JPEG, or WEBP &mdash; max 2 MB).</p>
-  </header>
+<section class="card pp-card">
+  <div class="pp-head">
+    <h1>{{ t('pp_title') }}</h1>
+    <p>{{ t('pp_subtitle') }}</p>
+  </div>
 
-  <div class="pp-grid">
+  <div class="pp-layout">
     <div class="pp-preview-col">
-      <div class="pp-avatar-ring" id="pp-avatar-ring">
+      <div id="pp-avatar" class="pp-avatar">
         {% if picture %}
-          <img class="pp-avatar-img" id="pp-preview-img" src="{{ url_for('static', filename=picture) }}" alt="Profile picture">
+          <img id="pp-saved" src="{{ url_for('static', filename=picture) }}" alt="Profile picture">
         {% else %}
-          <img class="pp-avatar-img" id="pp-preview-img" alt="Profile picture preview" hidden>
-          <svg class="pp-placeholder-icon" id="pp-placeholder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="12" cy="8" r="4"></circle>
-            <path d="M4 20c0-3.8 3.6-6.5 8-6.5s8 2.7 8 6.5"></path>
-          </svg>
+          <svg id="pp-saved" class="pp-placeholder" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 12a4.5 4.5 0 1 0-4.5-4.5A4.5 4.5 0 0 0 12 12zm0 2.25c-4.2 0-7.5 2.1-7.5 4.75V20h15v-1c0-2.65-3.3-4.75-7.5-4.75z"/></svg>
         {% endif %}
+        <canvas id="pp-canvas" width="360" height="360" hidden></canvas>
       </div>
 
-      <span class="pp-badge" id="pp-preview-badge" hidden>Preview ready</span>
-
-      {% if picture %}
-        <p class="pp-status" id="pp-status-text">Current profile photo</p>
-        <form class="pp-form" method="post" action="{{ url_for('profile_picture.remove') }}">
-          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-          <button type="submit" class="pp-btn-danger">Remove picture</button>
-        </form>
-      {% else %}
-        <p class="pp-status" id="pp-status-text">No profile picture uploaded yet.</p>
-      {% endif %}
+      <div id="pp-tools" class="pp-edit-tools" hidden>
+        <p class="pp-hint">{{ t('pp_drag_hint') }}</p>
+        <label class="pp-zoom">
+          <span>{{ t('pp_zoom') }}</span>
+          <input id="pp-zoom" type="range" min="1" max="2.5" step="0.02" value="1">
+        </label>
+        <div class="pp-mini-btns">
+          <button type="button" id="pp-rotate" class="pp-mini-btn">{{ t('pp_rotate') }}</button>
+          <button type="button" id="pp-reset" class="pp-mini-btn">{{ t('pp_reset') }}</button>
+        </div>
+      </div>
     </div>
 
     <div>
-      <form class="pp-form" method="post" action="{{ url_for('profile_picture.upload') }}" enctype="multipart/form-data">
+      <form id="pp-form" method="post" action="{{ url_for('profile_picture.upload') }}" enctype="multipart/form-data">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-
-        <label class="pp-dropzone" id="pp-dropzone" for="pp-file-input">
-          <input
-            class="pp-file-input"
-            id="pp-file-input"
-            type="file"
-            name="picture"
-            accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp"
-            aria-label="Choose image (PNG, JPG, WEBP — max 2 MB)"
-          >
-          <div class="pp-upload-icon-wrap" aria-hidden="true">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-              <polyline points="17 8 12 3 7 8"></polyline>
-              <line x1="12" y1="3" x2="12" y2="15"></line>
-            </svg>
-          </div>
-          <div class="pp-drop-title"><span>Click to choose an image</span> or drag and drop</div>
-          <div class="pp-drop-hint">PNG, JPG, JPEG, WEBP &mdash; max 2 MB</div>
+        <label id="pp-drop" class="pp-drop" for="pp-file">
+          <input id="pp-file" class="pp-file" type="file" name="picture" accept="image/png,image/jpeg,image/webp">
+          <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M11 16V7.85l-2.6 2.6L7 9l5-5 5 5-1.4 1.45-2.6-2.6V16h-2zm-5 4a2 2 0 0 1-2-2v-3h2v3h12v-3h2v3a2 2 0 0 1-2 2H6z"/></svg>
+          <strong>{{ t('pp_drop_title') }}</strong>
+          <span>{{ t('pp_drop_sub') }}</span>
         </label>
 
-        <div class="pp-file-pill" id="pp-file-pill" hidden>
-          <span class="pp-file-name" id="pp-file-name"></span>
-          <span class="pp-file-meta" id="pp-file-meta"></span>
+        <div id="pp-info" class="pp-file-info" hidden>
+          <strong id="pp-fname"></strong>
+          <span id="pp-fmeta" class="pp-file-meta"></span>
         </div>
+        <div id="pp-err" class="pp-err" hidden></div>
 
         <div class="pp-actions">
-          <button type="submit" class="pp-btn-primary">Upload</button>
+          <button id="pp-save" type="submit" class="btn" disabled>{{ t('pp_save') }}</button>
+          <button id="pp-cancel" type="button" class="pp-btn-cancel" hidden>{{ t('pp_cancel') }}</button>
         </div>
       </form>
+
+      {% if picture %}
+      <div class="pp-remove-row">
+        <span>{{ t('pp_remove_hint') }}</span>
+        <form method="post" action="{{ url_for('profile_picture.remove') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="pp-btn-remove">{{ t('pp_remove_btn') }}</button>
+        </form>
+      </div>
+      {% endif %}
     </div>
   </div>
 </section>
-
 <script>
-(function () {
-  const input = document.getElementById('pp-file-input');
-  const zone = document.getElementById('pp-dropzone');
-  const pill = document.getElementById('pp-file-pill');
-  const nameEl = document.getElementById('pp-file-name');
-  const metaEl = document.getElementById('pp-file-meta');
-  const previewImg = document.getElementById('pp-preview-img');
-  const placeholder = document.getElementById('pp-placeholder');
-  const ring = document.getElementById('pp-avatar-ring');
-  const badge = document.getElementById('pp-preview-badge');
-  const maxBytes = 2 * 1024 * 1024;
-  const allowed = ['png', 'jpg', 'jpeg', 'webp'];
-  let activeObjectUrl = null;
+(()=>{
+  const MAX=2*1024*1024, OK=new Set(['image/png','image/jpeg','image/webp']);
+  const $=id=>document.getElementById(id);
+  const fileIn=$('pp-file'), drop=$('pp-drop'), form=$('pp-form'), saveBtn=$('pp-save'), cancelBtn=$('pp-cancel');
+  const saved=$('pp-saved'), cvs=$('pp-canvas'), ctx=cvs.getContext('2d'), box=$('pp-avatar');
+  const tools=$('pp-tools'), zoomIn=$('pp-zoom'), info=$('pp-info'), err=$('pp-err');
+  let img=null, zoom=1, rot=0, ox=0, oy=0, dirty=false, drag=false, sx=0, sy=0;
 
-  function formatSize(bytes) {
-    if (bytes < 1024) return bytes + ' B';
-    if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
-    return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+  function showErr(m){err.textContent=m; err.hidden=!m;}
+  function render(){
+    if(!img) return;
+    const S=cvs.width; ctx.clearRect(0,0,S,S);
+    ctx.save(); ctx.translate(S/2+ox,S/2+oy); ctx.rotate(rot*Math.PI/180);
+    const b=Math.max(S/img.naturalWidth,S/img.naturalHeight)*zoom;
+    const w=img.naturalWidth*b, h=img.naturalHeight*b;
+    ctx.drawImage(img,-w/2,-h/2,w,h); ctx.restore();
+  }
+  function resetAll(){
+    img=null; fileIn.value=''; zoom=1; rot=0; ox=0; oy=0; dirty=false;
+    cvs.hidden=true; if(saved) saved.hidden=false; tools.hidden=true; box.classList.remove('is-editing');
+    info.hidden=true; showErr(''); saveBtn.disabled=true; cancelBtn.hidden=true;
+  }
+  function loadFile(f){
+    if(!f) return; showErr('');
+    const okType=OK.has(f.type)||/\.(png|jpe?g|webp)$/i.test(f.name);
+    const okSize=f.size>0 && f.size<=MAX;
+    if(!okType){showErr({{ t('pp_err_type')|tojson }}); saveBtn.disabled=true; return;}
+    if(!okSize){showErr({{ t('pp_err_size')|tojson }}); saveBtn.disabled=true; return;}
+    const sz=f.size>=1048576?(f.size/1048576).toFixed(2)+' MB':Math.round(f.size/1024)+' KB';
+    $('pp-fname').textContent=f.name||'pasted-image.png';
+    const r=new FileReader();
+    r.onload=e=>{
+      const im=new Image();
+      im.onload=()=>{
+        img=im; zoom=1; rot=0; ox=0; oy=0; dirty=false; zoomIn.value=1;
+        $('pp-fmeta').textContent=`${im.naturalWidth}?${im.naturalHeight} ? ${sz}`;
+        if(saved) saved.hidden=true; cvs.hidden=false; tools.hidden=false; box.classList.add('is-editing');
+        info.hidden=false; cancelBtn.hidden=false; saveBtn.disabled=false; render();
+      };
+      im.src=e.target.result;
+    };
+    r.readAsDataURL(f);
   }
 
-  function handleFile(file) {
-    if (!file) { pill.hidden = true; badge.hidden = true; ring.classList.remove('is-preview'); return; }
-    const ext = file.name.includes('.') ? file.name.split('.').pop().toLowerCase() : '';
-    pill.hidden = false;
-    nameEl.textContent = file.name;
-    if (!allowed.includes(ext)) {
-      pill.classList.add('is-invalid'); metaEl.textContent = 'Unsupported type';
-      badge.hidden = true; ring.classList.remove('is-preview'); return;
-    }
-    if (file.size > maxBytes) {
-      pill.classList.add('is-invalid'); metaEl.textContent = formatSize(file.size) + ' (max 2 MB)';
-      badge.hidden = true; ring.classList.remove('is-preview'); return;
-    }
-    pill.classList.remove('is-invalid'); metaEl.textContent = formatSize(file.size);
-    if (activeObjectUrl) URL.revokeObjectURL(activeObjectUrl);
-    activeObjectUrl = URL.createObjectURL(file);
-    previewImg.src = activeObjectUrl; previewImg.hidden = false;
-    if (placeholder) placeholder.style.display = 'none';
-    ring.classList.add('is-preview'); badge.hidden = false;
-  }
-
-  input.addEventListener('change', function () { handleFile(input.files && input.files[0]); });
-  ['dragenter', 'dragover'].forEach(function (ev) {
-    zone.addEventListener(ev, function (e) { e.preventDefault(); e.stopPropagation(); zone.classList.add('is-dragover'); });
-  });
-  ['dragleave', 'drop'].forEach(function (ev) {
-    zone.addEventListener(ev, function (e) { e.preventDefault(); e.stopPropagation(); zone.classList.remove('is-dragover'); });
-  });
-  zone.addEventListener('drop', function (e) {
-    const files = e.dataTransfer && e.dataTransfer.files;
-    if (files && files.length) { input.files = files; handleFile(files[0]); }
+  fileIn.addEventListener('change',()=>loadFile(fileIn.files[0]));
+  ['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('dragover');}));
+  ['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('dragover');}));
+  drop.addEventListener('drop',e=>{const f=e.dataTransfer.files[0]; if(f){const dt=new DataTransfer();dt.items.add(f);fileIn.files=dt.files;loadFile(f);}});
+  window.addEventListener('paste',e=>{const it=[...(e.clipboardData?.items||[])].find(x=>x.type.startsWith('image/')); if(it){const f=it.getAsFile();const dt=new DataTransfer();dt.items.add(f);fileIn.files=dt.files;loadFile(f);}});
+  zoomIn.addEventListener('input',()=>{zoom=parseFloat(zoomIn.value); dirty=true; render();});
+  $('pp-rotate').addEventListener('click',()=>{rot=(rot+90)%360; dirty=true; render();});
+  $('pp-reset').addEventListener('click',()=>{zoom=1;rot=0;ox=0;oy=0;dirty=false;zoomIn.value=1;render();});
+  cancelBtn.addEventListener('click',resetAll);
+  box.addEventListener('pointerdown',e=>{if(!img)return; drag=true; sx=e.clientX-ox; sy=e.clientY-oy; box.setPointerCapture(e.pointerId);});
+  box.addEventListener('pointermove',e=>{if(!drag)return; ox=Math.max(-140,Math.min(140,e.clientX-sx)); oy=Math.max(-140,Math.min(140,e.clientY-sy)); dirty=true; render();});
+  box.addEventListener('pointerup',()=>{drag=false;});
+  form.addEventListener('submit',e=>{
+    if(!img || !dirty) return;
+    e.preventDefault();
+    cvs.toBlob(blob=>{
+      if(!blob) return form.submit();
+      const dt=new DataTransfer(); dt.items.add(new File([blob],'avatar.png',{type:'image/png'}));
+      fileIn.files=dt.files; dirty=false; form.submit();
+    },'image/png');
   });
 })();
 </script>

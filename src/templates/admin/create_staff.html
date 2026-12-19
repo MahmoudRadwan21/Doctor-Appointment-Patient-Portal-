@@ -4,7 +4,7 @@
 <form method="post">
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
   <label>{{ t('full_name') }} * <input name="full_name" value="{{ form.get('full_name','') }}" required></label>
-  <label>Email * <input type="email" name="email" value="{{ form.get('email','') }}" required></label>
+  <label>{{ t('lbl_email') }} * <input type="email" name="email" value="{{ form.get('email','') }}" required></label>
   <label>{{ t('role') }} *
     <select name="role" id="role">
       <option value="doctor">{{ t('doctor') }}</option>
@@ -15,7 +15,7 @@
       <select name="specialty_id">
         {% for s in specialties %}<option value="{{ s.specialty_id }}">{{ s.name }}</option>{% endfor %}
       </select></label>
-    <label>Bio <textarea name="bio" maxlength="1000"></textarea></label>
+    <label>{{ t('lbl_bio') }} <textarea name="bio" maxlength="1000"></textarea></label>
   </div>
   <button type="submit">{{ t('create') }}</button>
 </form>

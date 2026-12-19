@@ -1,39 +1,15 @@
 {% extends 'base.html' %}
-
-{% block title %}
-    Late cancellation warning
-{% endblock %}
-
+{% block title %}{{ t('cancel_warn_title') }}{% endblock %}
 {% block content %}
 <section class="card">
-
-    <h1>Late cancellation warning</h1>
-
-    <p>
-        This appointment starts in less than 24 hours.
-        Are you sure you want to cancel it?
-    </p>
-
-    <p>
-        #{{ appointment.appointment_id }} —
-        {{ appointment.start_time }}
-    </p>
-
+    <h1>{{ t('cancel_warn_title') }}</h1>
+    <p>{{ t('cancel_warn_body') }}</p>
+    <p>#{{ appointment.appointment_id }} ? {{ appointment.start_time }}</p>
     <form method="post" action="{{ url_for('appointment.cancel', appointment_id=appointment.appointment_id) }}">
-
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-
         <input type="hidden" name="confirmed" value="true">
-
-        <button class="btn btn-danger">
-            Confirm cancellation
-        </button>
-
+        <button class="btn btn-danger">{{ t('cancel_confirm_btn') }}</button>
     </form>
-
-    <a href="{% if session.get('role') == 'receptionist' %}{{ url_for('receptionist.appointment_list') }}{% else %}{{ url_for('appointment.my_appointments') }}{% endif %}">
-        Do not cancel
-    </a>
-
+    <a href="{% if session.get('role') == 'receptionist' %}{{ url_for('receptionist.appointment_list') }}{% else %}{{ url_for('appointment.my_appointments') }}{% endif %}">{{ t('cancel_keep_btn') }}</a>
 </section>
 {% endblock %}

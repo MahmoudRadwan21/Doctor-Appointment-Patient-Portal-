@@ -1,20 +1,20 @@
 {% extends 'base.html' %}
-{% block title %}My patients{% endblock %}
+{% block title %}{{ t('doc_my_patients') }}{% endblock %}
 {% block content %}
 <section class="card">
-  <h1>My patients</h1>
+  <h1>{{ t('doc_my_patients') }}</h1>
   {% if patients %}
   <table>
-    <tr><th>Patient</th><th>Medical history</th></tr>
+    <tr><th>{{ t('inv_patient') }}</th><th>{{ t('doc_medical_history') }}</th></tr>
     {% for patient in patients %}
     <tr>
       <td>{{ patient.full_name }}</td>
-      <td><a href="{{ url_for('medical_history.doctor_view', patient_id=patient.user_id) }}">View</a></td>
+      <td><a href="{{ url_for('medical_history.doctor_view', patient_id=patient.user_id) }}">{{ t('btn_view') }}</a></td>
     </tr>
     {% endfor %}
   </table>
   {% else %}
-  <p class="muted">No patients yet.</p>
+  <p class="muted">{{ t('doc_no_patients') }}</p>
   {% endif %}
 </section>
 {% endblock %}

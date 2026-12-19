@@ -8,15 +8,12 @@
   <button type="submit" class="btn btn-light">{{ t('add_to_favorites') }}</button>
 </form>
 {% endif %}
-<p>{{ doctor.name_ar if lang == 'ar' else doctor.name_en }}
-   — {% if doctor.avg_rating is not none %}{{ '%.1f'|format(doctor.avg_rating) }} / 5{% else %}{{ t('no_ratings') }}{% endif %}</p>
+<p>{{ doctor.name_ar if lang == 'ar' else doctor.name_en }} ? {% if doctor.avg_rating is not none %}{{ '%.1f'|format(doctor.avg_rating) }} / 5{% else %}{{ t('no_ratings') }}{% endif %}</p>
 <p>{{ doctor.bio }}</p>
-
 <form method="get" action="{{ url_for('doctor_search.view_profile', doctor_id=doctor_id) }}">
-    <label for="date">Date</label>
+    <label for="date">{{ t('inv_col_date') }}</label>
     <input type="date" id="date" name="date" value="{{ day }}">
-    <button type="submit">Show slots</button>
+    <button type="submit">{{ t('slots_show_btn') }}</button>
 </form>
-
 {% include "patient/_slot_grid.html" %}
 {% endblock %}

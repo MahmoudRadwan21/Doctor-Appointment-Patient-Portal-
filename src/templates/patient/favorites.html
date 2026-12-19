@@ -1,25 +1,26 @@
 {% extends "base.html" %}
+{% block title %}{{ t('fav_title') }}{% endblock %}
 {% block content %}
 <section class="card">
-  <h1>Favorite Doctors</h1>
+  <h1>{{ t('fav_title') }}</h1>
   {% if favorites %}
   <table>
     <thead>
       <tr>
-        <th>Doctor</th>
-        <th>Specialty</th>
-        <th>Action</th>
+        <th>{{ t('col_doctor') }}</th>
+        <th>{{ t('col_specialty') }}</th>
+        <th>{{ t('col_action') }}</th>
       </tr>
     </thead>
     <tbody>
       {% for doc in favorites %}
       <tr>
         <td>{{ doc.doctor_name }}</td>
-        <td>{{ doc.specialty_name or "General" }}</td>
+        <td>{{ doc.specialty_name or t('specialty_general') }}</td>
         <td>
           <form method="post" action="{{ url_for('favorite.remove_favorite', doctor_id=doc.doctor_id) }}">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-            <button type="submit">Remove</button>
+            <button type="submit">{{ t('btn_remove') }}</button>
           </form>
         </td>
       </tr>
@@ -27,7 +28,7 @@
     </tbody>
   </table>
   {% else %}
-  <p>You have no favorite doctors yet.</p>
+  <p>{{ t('fav_empty') }}</p>
   {% endif %}
 </section>
 {% endblock %}

@@ -1,114 +1,37 @@
-﻿{% extends 'base.html' %}
-
-{% block title %}
-    My medical history
-{% endblock %}
-
+{% extends 'base.html' %}
+{% block title %}{{ t('mh_my_title') }}{% endblock %}
 {% block content %}
-
 <section class="card">
-
-    <h1>{{ 'تاريخي المرضي' if lang == 'ar' else 'My medical history' }}</h1>
-
+    <h1>{{ t('mh_my_title') }}</h1>
     {% if read_only %}
-
-        <h2>Version {{ selected.version_no }} (read only)</h2>
-
-        <p>
-            <b>Diagnoses:</b>
-            {{ selected.diagnoses or '—' }}
-        </p>
-
-        <p>
-            <b>Allergies:</b>
-            {{ selected.allergies or '—' }}
-        </p>
-
-        <p>
-            <b>Chronic conditions:</b>
-            {{ selected.chronic_conditions or '—' }}
-        </p>
-
-        <p>
-            <b>Notes:</b>
-            {{ selected.notes or '—' }}
-        </p>
-
-        <a href="{{ url_for('medical_history.mine') }}">
-            Back to current history
-        </a>
-
+        <h2>{{ t('mh_version') }} {{ selected.version_no }} ({{ t('mh_read_only') }})</h2>
+        <p><b>{{ t('mh_diagnoses') }}:</b> {{ selected.diagnoses or '?' }}</p>
+        <p><b>{{ t('mh_allergies') }}:</b> {{ selected.allergies or '?' }}</p>
+        <p><b>{{ t('mh_chronic') }}:</b> {{ selected.chronic_conditions or '?' }}</p>
+        <p><b>{{ t('mh_notes') }}:</b> {{ selected.notes or '?' }}</p>
+        <a href="{{ url_for('medical_history.mine') }}">{{ t('mh_back_current') }}</a>
     {% else %}
-
-        <h2>
-            {% if latest %}
-                Current version {{ latest.version_no }}
-            {% else %}
-                Create medical history
-            {% endif %}
-        </h2>
-
+        <h2>{% if latest %}{{ t('mh_current_version') }} {{ latest.version_no }}{% else %}{{ t('mh_create') }}{% endif %}</h2>
         <form method="post" action="{{ url_for('medical_history.update_mine') }}">
-
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-
-            <label>
-                {{ 'التشخيصات' if lang == 'ar' else 'Diagnoses' }}
-                <textarea name="diagnoses" maxlength="2000">{{ latest.diagnoses if latest else '' }}</textarea>
-            </label>
-
-            <label>
-                {{ 'الحساسية' if lang == 'ar' else 'Allergies' }}
-                <textarea name="allergies" maxlength="2000">{{ latest.allergies if latest else '' }}</textarea>
-            </label>
-
-            <label>
-                {{ 'الأمراض المزمنة' if lang == 'ar' else 'Chronic conditions' }}
-                <textarea name="chronic_conditions" maxlength="2000">{{ latest.chronic_conditions if latest else '' }}</textarea>
-            </label>
-
-            <label>
-                {{ 'ملاحظات' if lang == 'ar' else 'Notes' }}
-                <textarea name="notes" maxlength="2000">{{ latest.notes if latest else '' }}</textarea>
-            </label>
-
-            <button class="btn btn-primary">
-                {{ 'حفظ كنسخة جديدة' if lang == 'ar' else 'Save as new version' }}
-            </button>
-
+            <label>{{ t('mh_diagnoses') }}<textarea name="diagnoses" maxlength="2000">{{ latest.diagnoses if latest else '' }}</textarea></label>
+            <label>{{ t('mh_allergies') }}<textarea name="allergies" maxlength="2000">{{ latest.allergies if latest else '' }}</textarea></label>
+            <label>{{ t('mh_chronic') }}<textarea name="chronic_conditions" maxlength="2000">{{ latest.chronic_conditions if latest else '' }}</textarea></label>
+            <label>{{ t('mh_notes') }}<textarea name="notes" maxlength="2000">{{ latest.notes if latest else '' }}</textarea></label>
+            <button class="btn btn-primary">{{ t('mh_save_new_version') }}</button>
         </form>
-
     {% endif %}
-
 </section>
-
 <section class="card">
-
-    <h2>Version history</h2>
-
+    <h2>{{ t('mh_version_history') }}</h2>
     {% if versions %}
-
         <ul>
             {% for v in versions %}
-                <li>
-                    Version {{ v.version_no }} —
-                    {{ v.updated_at }} —
-                    {{ v.updated_by_name }}
-
-                    <a href="{{ url_for('medical_history.mine', version_id=v.version_id) }}">
-                        View
-                    </a>
-                </li>
+                <li>{{ t('mh_version') }} {{ v.version_no }} ? {{ v.updated_at }} ? {{ v.updated_by_name }} <a href="{{ url_for('medical_history.mine', version_id=v.version_id) }}">{{ t('btn_view') }}</a></li>
             {% endfor %}
         </ul>
-
     {% else %}
-
-        <p>No history versions yet.</p>
-
+        <p>{{ t('mh_no_versions') }}</p>
     {% endif %}
-
 </section>
-
 {% endblock %}
-
