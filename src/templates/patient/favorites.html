@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card">
+  <h1>Favorite Doctors</h1>
+  {% if favorites %}
+  <table>
+    <thead>
+      <tr>
+        <th>Doctor</th>
+        <th>Specialty</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for doc in favorites %}
+      <tr>
+        <td>{{ doc.doctor_name }}</td>
+        <td>{{ doc.specialty_name or "General" }}</td>
+        <td>
+          <form method="post" action="{{ url_for('favorite.remove_favorite', doctor_id=doc.doctor_id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit">Remove</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p>You have no favorite doctors yet.</p>
+  {% endif %}
+</section>
+{% endblock %}

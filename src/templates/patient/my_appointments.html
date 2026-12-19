@@ -6,13 +6,13 @@
 
 {% block content %}
 
-<section class="card">
+<section class="card" style="max-width: 100%; overflow-x: auto;">
 
-    <h1>My appointments</h1>
+    <h1>{{ 'مواعيدي' if lang == 'ar' else 'My appointments' }}</h1>
 
-    <p>
+    <p style="display: flex; gap: 8px; flex-wrap: wrap;">
         <a class="btn" href="{{ url_for('medical_history.mine') }}">
-            My medical history
+            {{ 'تاريخي المرضي' if lang == 'ar' else 'My medical history' }}
         </a>
         <a class="btn" href="{{ url_for('prescription.my_prescriptions') }}">
             {{ t('my_prescriptions') }}
@@ -24,17 +24,18 @@
 
     {% if appointments %}
 
-        <table>
+        <div style="overflow-x: auto; width: 100%;">
+        <table style="width: 100%; border-collapse: collapse; min-width: 780px;">
 
             <thead>
                 <tr>
-                    <th>Appointment</th>
-                    <th>Doctor</th>
-                    <th>Date</th>
-                    <th>Type</th>
-                    <th>Status</th>
-                    <th>{{ t('cons_online_col') }}</th>
-                    <th>Action</th>
+                    <th style="white-space: nowrap;">Appointment</th>
+                    <th style="white-space: nowrap;">Doctor</th>
+                    <th style="white-space: nowrap;">Date</th>
+                    <th style="white-space: nowrap;">Type</th>
+                    <th style="white-space: nowrap;">Status</th>
+                    <th style="white-space: nowrap;">{{ t('cons_online_col') }}</th>
+                    <th style="white-space: nowrap;">Action</th>
                 </tr>
             </thead>
 
@@ -42,22 +43,22 @@
                 {% for a in appointments %}
                     <tr>
 
-                        <td>#{{ a.appointment_id }}</td>
+                        <td style="white-space: nowrap;">#{{ a.appointment_id }}</td>
 
-                        <td>{{ a.doctor_name }}</td>
+                        <td style="white-space: nowrap;">{{ a.doctor_name }}</td>
 
-                        <td>
+                        <td style="white-space: nowrap;">
                             {{ a.start_time.strftime('%Y-%m-%d %H:%M') }}
                         </td>
 
-                        <td>{{ a.type }}</td>
+                        <td style="white-space: nowrap;">{{ a.type }}</td>
 
-                        <td>{{ a.status }}</td>
+                        <td style="white-space: nowrap;">{{ a.status }}</td>
 
                         <td>
                             {% if a.type == 'Online' and a.status == 'Scheduled' %}
                                 {% if a.meeting_link %}
-                                    <a class="btn" href="{{ a.meeting_link }}" target="_blank" rel="noopener noreferrer">
+                                    <a class="btn" href="{{ a.meeting_link }}" target="_blank" rel="noopener noreferrer" style="white-space: nowrap;">
                                         {{ t('cons_join') }}
                                     </a>
                                 {% elif a.consultation_status == 'Pending' %}
@@ -66,7 +67,7 @@
                                     <form method="post" action="{{ url_for('consultation.request_consultation') }}">
                                         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                                         <input type="hidden" name="appointment_id" value="{{ a.appointment_id }}">
-                                        <button class="btn" type="submit">{{ t('cons_request_btn') }}</button>
+                                        <button class="btn" type="submit" style="white-space: nowrap;">{{ t('cons_request_btn') }}</button>
                                     </form>
                                 {% else %}
                                     —
@@ -80,23 +81,22 @@
                             {% if a.status=='Scheduled' and a.start_time>now %}
 
                                 <form method="post" action="{{ url_for('appointment.cancel', appointment_id=a.appointment_id) }}">
-
                                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-
-                                    <button class="btn btn-danger">
+                                    <button class="btn btn-danger" style="white-space: nowrap;">
                                         Cancel
                                     </button>
-
                                 </form>
 
                             {% elif a.status == 'Completed' %}
 
-                                <a class="btn" href="{{ url_for('prescription.my_prescriptions') }}">
-                                    {{ t('my_prescriptions') }}
-                                </a>
-                                <a class="btn" href="{{ url_for('rating.index') }}">
-                                    {{ t('my_ratings') }}
-                                </a>
+                                <div style="display: flex; flex-direction: column; gap: 6px; min-width: 150px;">
+                                    <a class="btn" href="{{ url_for('prescription.my_prescriptions') }}" style="white-space: nowrap; text-align: center;">
+                                        {{ t('my_prescriptions') }}
+                                    </a>
+                                    <a class="btn" href="{{ url_for('rating.index') }}" style="white-space: nowrap; text-align: center;">
+                                        {{ t('my_ratings') }}
+                                    </a>
+                                </div>
 
                             {% else %}
 
@@ -110,6 +110,7 @@
             </tbody>
 
         </table>
+        </div>
 
     {% else %}
 
