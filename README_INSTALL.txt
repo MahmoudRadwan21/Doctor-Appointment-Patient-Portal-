@@ -1,17 +1,24 @@
-JANA BONUS PATCH — FR-23 BILLING
+FR-23 BILLING & INVOICE MANAGEMENT
 
-Target branch: bonus/repository-pattern (do not commit to main).
+Implementation:
+- Invoice model: src/models/invoice.py
+- Invoice repository: src/repositories/invoice_repository.py
+- Billing controller: src/controllers/receptionist/billing_controller.py
+- Templates: src/templates/patient/ and src/templates/receptionist/
+- Unit tests: tests/test_billing_unit.py
+- Database schema: deployment/billing_schema.sql
+- Documentation: docs/
 
-1) Extract this ZIP.
-2) In the extracted folder, select the four top-level folders: src, deployment, docs, tests.
-3) Upload those folders to the repository root so GitHub keeps the same relative paths.
-4) Do not upload the enclosing Jana_Billing_Repository_Patch folder itself.
-5) Apply deployment/billing_schema.sql AFTER deployment/schema.sql on the SQL Server database.
-6) From the repository root, run: pytest -q tests/test_billing_unit.py
-7) The Flask app discovers controller modules automatically, so billing_controller.py is registered by the existing app factory.
+Database setup:
+Apply deployment/schema.sql first, then deployment/billing_schema.sql.
 
-Important limitations before merge:
-- This patch adds the Billing repository/model/controller/UI and FR-23 documentation.
-- It does not yet refactor every pre-existing Model (Appointment, Slot, Doctor, Patient, Rating, Prescription) to remove all direct SQL. That wider 1C refactor still needs review.
-- No payment gateway is included; Paid/Unpaid is an administrative status.
-- Run the project CI and review the diff before opening/merging a PR.
+Testing:
+Run: pytest -q tests/test_billing_unit.py
+
+Payment:
+The system records Paid/Unpaid status only.
+No online payment gateway is included.
+
+Important:
+Review imports, Blueprint registration, database schema,
+and CI results before merging Pull Request #33.
