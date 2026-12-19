@@ -15,3 +15,8 @@ tests
 *.zip
 repo_snapshot.txt
 CSAI203_Course*
+*snapshot*.txt
+docs/
+.github/
+.pytest_cache/
+.venv/

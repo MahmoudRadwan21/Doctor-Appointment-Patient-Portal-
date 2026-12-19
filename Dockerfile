@@ -10,8 +10,6 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         gnupg \
         ca-certificates \
         apt-transport-https \
-        gcc \
-        g++ \
         unixodbc \
         unixodbc-dev \
     && curl -fsSL https://packages.microsoft.com/keys/microsoft.asc \
@@ -26,7 +24,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 WORKDIR /app
 
 COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt gunicorn
+RUN pip install --no-cache-dir -r requirements.txt
 
 COPY src/ ./src/
 COPY deployment/ ./deployment/
@@ -39,4 +37,6 @@ USER appuser
 EXPOSE 5000
 
 WORKDIR /app/src
-CMD ["gunicorn", "--bind", "0.0.0.0:5000", "--workers", "2", "--threads", "4", "wsgi:app"]
+HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/login', timeout=3)" || exit 1
+
+CMD ["gunicorn", "--access-logfile", "-", "--bind", "0.0.0.0:5000", "--workers", "2", "--threads", "4", "wsgi:app"]
