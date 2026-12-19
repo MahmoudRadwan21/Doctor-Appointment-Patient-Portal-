@@ -17,6 +17,8 @@
             <a href="{{ url_for('appointment.my_appointments') }}">{{ t('nav_my_appointments') }}</a>
             <a href="{{ url_for('medical_history.mine') }}">{{ t('nav_my_history') }}</a>
             <a href="{{ url_for('follow_up.mine') }}">{{ t('nav_my_followups') }}</a>
+            <a href="{{ url_for('favorite.list_favorites') }}">{{ t('nav_favorites') }}</a>
+            <a href="{{ url_for('billing.patient_list') }}">{{ t('nav_invoices') }}</a>
           {% elif session.get('role') == 'doctor' %}
             <a href="{{ url_for('schedule.view') }}">{{ t('nav_my_schedule') }}</a>
             <a href="{{ url_for('medical_history.my_patients') }}">{{ t('nav_my_patients') }}</a>
@@ -34,6 +36,7 @@
             {% endif %}
           </a>
         {% endif %}
+        <a href="{{ url_for('profile_picture.view') }}">{{ t('nav_profile_picture') }}</a>
         <a href="{{ url_for('auth.change_password') }}"{% if request.endpoint == 'auth.change_password' %} aria-current="page"{% endif %}>{{ t('nav_change_password') }}</a>
         <form method="post" action="{{ url_for('auth.logout') }}" class="inline-form">
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
