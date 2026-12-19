@@ -7,6 +7,14 @@ from utils.decorators import role_required
 
 bp = Blueprint('billing', __name__, url_prefix='/billing')
 
+_ERROR_MESSAGES = {
+    'billing_invalid_items': 'Please enter between 1 and 30 valid invoice items (description required, quantity >= 1, price >= 0).',
+    'billing_invalid_appointment': 'Invalid appointment or user reference.',
+    'billing_cancelled_appointment': 'Cannot create an invoice for a cancelled appointment.',
+    'billing_invoice_exists': 'An invoice already exists for this appointment.',
+    'billing_invalid_status': 'Payment status must be Paid or Unpaid.',
+}
+
 
 def _items(form):
     descriptions, quantities, prices = form.getlist('description'), form.getlist('quantity'), form.getlist('unit_price')
@@ -50,7 +58,7 @@ def create(appointment_id):
     except LookupError:
         abort(404)
     except InvoiceError as error:
-        flash(str(error), 'error')
+        flash(_ERROR_MESSAGES.get(str(error), str(error)), 'error')
         return redirect(url_for('billing.create_form', appointment_id=appointment_id))
     flash('Invoice created successfully.', 'success')
     return redirect(url_for('billing.view', invoice_id=invoice_id))
@@ -64,5 +72,7 @@ def change_status(invoice_id):
     except LookupError:
         abort(404)
     except InvoiceError as error:
-        flash(str(error), 'error')
+        flash(_ERROR_MESSAGES.get(str(error), str(error)), 'error')
+    else:
+        flash('Invoice status updated.', 'success')
     return redirect(url_for('billing.view', invoice_id=invoice_id))
