@@ -10,3 +10,36 @@ class NotificationService:
                 "INSERT INTO notifications (user_id,type,message) VALUES (?,?,?)",
                 (uid, "appointment_cancelled", message),
             )
+
+    @staticmethod
+    def follow_up_scheduled(payload):
+        db.execute(
+            "INSERT INTO notifications (user_id,type,message) VALUES (?,?,?)",
+            (
+                payload["patient_id"],
+                "follow_up_scheduled",
+                f"Doctor scheduled follow-up #{payload['follow_up_id']}.",
+            ),
+        )
+
+    @staticmethod
+    def follow_up_reported(payload):
+        db.execute(
+            "INSERT INTO notifications (user_id,type,message) VALUES (?,?,?)",
+            (
+                payload["doctor_id"],
+                "follow_up_reported",
+                f"Patient submitted report for follow-up #{payload['follow_up_id']}.",
+            ),
+        )
+
+    @staticmethod
+    def follow_up_reviewed(payload):
+        db.execute(
+            "INSERT INTO notifications (user_id,type,message) VALUES (?,?,?)",
+            (
+                payload["patient_id"],
+                "follow_up_reviewed",
+                f"Doctor reviewed follow-up #{payload['follow_up_id']}.",
+            ),
+        )

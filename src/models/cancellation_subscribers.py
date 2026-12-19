@@ -2,14 +2,51 @@ from models.activity_logger import ActivityLogger
 from models.events import EventPublisher
 from models.notification_service import NotificationService
 
+
 EventPublisher.subscribe(
     "appointment_cancelled", NotificationService.appointment_cancelled
 )
+
 EventPublisher.subscribe(
     "appointment_cancelled",
     lambda p: ActivityLogger.log(
         p["actor_id"],
         "appointment_cancelled",
         f"Appointment #{p['appointment_id']} cancelled ({p['actor_role']})",
+    ),
+)
+
+EventPublisher.subscribe(
+    "follow_up_scheduled", NotificationService.follow_up_scheduled
+)
+EventPublisher.subscribe(
+    "follow_up_reported", NotificationService.follow_up_reported
+)
+EventPublisher.subscribe(
+    "follow_up_reviewed", NotificationService.follow_up_reviewed
+)
+
+EventPublisher.subscribe(
+    "follow_up_scheduled",
+    lambda p: ActivityLogger.log(
+        p["doctor_id"],
+        "follow_up_scheduled",
+        f"Follow-up #{p['follow_up_id']} scheduled",
+    ),
+)
+EventPublisher.subscribe(
+    "follow_up_reported",
+    lambda p: ActivityLogger.log(
+        p["patient_id"],
+        "follow_up_reported",
+        f"Report submitted for follow-up #{p['follow_up_id']}",
+    ),
+)
+EventPublisher.subscribe(
+    "follow_up_reviewed",
+    lambda p: ActivityLogger.log(
+        p["doctor_id"],
+        "follow_up_reviewed",
+        f"Follow-up #{p['follow_up_id']} reviewed",
     ),
 )
