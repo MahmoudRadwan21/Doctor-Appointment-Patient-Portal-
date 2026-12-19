@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="{{ lang }}" dir="{{ 'rtl' if lang == 'ar' else 'ltr' }}">
 <head>
   <meta charset="UTF-8">
@@ -44,6 +44,9 @@
         <a href="{{ url_for('auth.login') }}"{% if request.endpoint == 'auth.login' %} aria-current="page"{% endif %}>{{ t('nav_login') }}</a>
         <a href="{{ url_for('auth.register') }}"{% if request.endpoint == 'auth.register' %} aria-current="page"{% endif %}>{{ t('nav_register') }}</a>
       {% endif %}
+      <a class="btn btn-light" href="{{ url_for('auth.switch_lang', code='ar' if lang == 'en' else 'en') }}" style="margin-inline-start: 8px; color: #1e3a5f; background: #fff;">
+        {{ 'عربي' if lang == 'en' else 'EN' }}
+      </a>
     </nav>
   </header>
 
@@ -60,3 +63,4 @@
   <script src="{{ url_for('static', filename='js/custom_select.js', v=4) }}"></script>
 </body>
 </html>
+

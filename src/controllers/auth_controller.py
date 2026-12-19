@@ -1,4 +1,4 @@
-import re
+﻿import re
 from datetime import date
 
 from flask import (
@@ -167,3 +167,9 @@ def register():
             flash(t("msg_registered"), "success")
             return redirect(url_for("auth.login"))
     return render_template("auth/register.html", form=form, errors=errors)
+@bp.route("/lang/<code>")
+def switch_lang(code):
+    if code in ("en", "ar"):
+        session["lang"] = code
+    return redirect(request.referrer or url_for("auth.home"))
+
