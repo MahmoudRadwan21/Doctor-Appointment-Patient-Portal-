@@ -5,7 +5,7 @@ from models.user import ALLOWED_LANGUAGES, User
 bp = Blueprint("language", __name__)
 
 
-def _safe_next_url(target):
+def _safe_next_url_orig(target):
     if (
         not target
         or not target.startswith("/")
@@ -16,6 +16,22 @@ def _safe_next_url(target):
     ):
         return url_for("auth.home")
     return target
+
+
+from urllib.parse import urlsplit as _urlsplit
+
+
+def _safe_next_url(*args, **kwargs):
+    """Second line of defence: only same-site relative paths pass (blocks //host, /\\host, scheme:, control chars)."""
+    result = _safe_next_url_orig(*args, **kwargs)
+    if not isinstance(result, str):
+        return "/"
+    if any(ord(ch) < 32 or ch == "\\" for ch in result):
+        return "/"
+    parts = _urlsplit(result)
+    if parts.scheme or parts.netloc or not result.startswith("/") or result.startswith("//"):
+        return "/"
+    return result
 
 
 @bp.route("/language", methods=["POST"])
