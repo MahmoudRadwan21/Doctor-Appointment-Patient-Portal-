@@ -111,3 +111,84 @@ class Appointment:
             conn.close()
         EventPublisher.publish("appointment_cancelled", payload)
         return payload
+
+    @staticmethod
+    def list_for_doctor(doctor_id):
+        return db.query(
+            """
+            SELECT
+                a.appointment_id,
+                a.patient_id,
+                a.status,
+                a.type,
+                a.reason,
+                s.start_time,
+                s.end_time,
+                u.full_name AS patient_name
+            FROM appointments a
+            JOIN slots s ON s.slot_id = a.slot_id
+            JOIN patients p ON p.user_id = a.patient_id
+            JOIN users u ON u.user_id = p.user_id
+            WHERE s.doctor_id = ?
+            ORDER BY s.start_time DESC
+            """,
+            (doctor_id,),
+        )
+
+    @staticmethod
+    def update_status(aid, doctor_id, new_status, now=None):
+        if new_status not in ("Completed", "No-Show"):
+            raise ValueError("Invalid appointment status.")
+
+        conn = db.get_connection()
+        try:
+            cur = conn.cursor()
+            cur.execute(
+                """
+                SELECT a.status, s.doctor_id, s.end_time
+                FROM appointments a WITH (UPDLOCK, ROWLOCK)
+                JOIN slots s ON s.slot_id = a.slot_id
+                WHERE a.appointment_id = ?
+                """,
+                (aid,),
+            )
+            row = cur.fetchone()
+
+            if row is None:
+                raise LookupError("Appointment not found.")
+
+            status, owner_id, end_time = row
+
+            if int(owner_id) != int(doctor_id):
+                raise AppointmentAccessError()
+
+            if status != "Scheduled":
+                raise InvalidStateError(
+                    "Only scheduled appointments can be updated."
+                )
+
+            if end_time > (now or datetime.now()):
+                raise InvalidStateError(
+                    "Appointment cannot be completed before its end time."
+                )
+
+            cur.execute(
+                """
+                UPDATE appointments
+                SET status = ?
+                WHERE appointment_id = ? AND status = 'Scheduled'
+                """,
+                (new_status, aid),
+            )
+
+            if cur.rowcount != 1:
+                raise InvalidStateError("Appointment status could not be updated.")
+
+            conn.commit()
+            return True
+
+        except Exception:
+            conn.rollback()
+            raise
+        finally:
+            conn.close()

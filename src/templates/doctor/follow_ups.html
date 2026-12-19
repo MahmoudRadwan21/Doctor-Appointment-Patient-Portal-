@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container">
+    <h1>Patient Follow-ups</h1>
+
+    {% if follow_ups %}
+        {% for item in follow_ups %}
+            <div class="card mb-3 p-3">
+                <h3>Follow-up #{{ item.follow_up_id }}</h3>
+
+                <p><strong>Patient:</strong> {{ item.patient_name }}</p>
+                <p><strong>Appointment:</strong> #{{ item.appointment_id }}</p>
+                <p><strong>Due date:</strong> {{ item.due_date }}</p>
+                <p><strong>Instructions:</strong> {{ item.instructions }}</p>
+                <p><strong>Status:</strong> {{ item.status }}</p>
+
+                {% if item.status == "Reported" %}
+                    <p><strong>Patient report:</strong></p>
+                    <p>{{ item.symptoms }}</p>
+
+                    <form method="POST"
+                          action="{{ url_for('follow_up.review', follow_up_id=item.follow_up_id) }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                        <label for="response-{{ item.follow_up_id }}">
+                            Doctor's response
+                        </label>
+                        <textarea
+                            id="response-{{ item.follow_up_id }}"
+                            name="response"
+                            class="form-control"
+                            maxlength="2000"
+                            required></textarea>
+
+                        <button type="submit" class="btn btn-primary mt-2">
+                            Submit Review
+                        </button>
+                    </form>
+
+                {% elif item.status == "Reviewed" %}
+                    <p><strong>Patient report:</strong> {{ item.symptoms }}</p>
+                    <p><strong>Your response:</strong> {{ item.doctor_response }}</p>
+
+                {% elif item.status == "Pending" %}
+                    <p>Waiting for the patient to submit a progress report.</p>
+                {% endif %}
+            </div>
+        {% endfor %}
+    {% else %}
+        <p>No follow-ups found.</p>
+    {% endif %}
+</div>
+{% endblock %}
