@@ -1,4 +1,5 @@
 from datetime import datetime
+
 from flask import (
     Blueprint,
     abort,
@@ -9,6 +10,7 @@ from flask import (
     session,
     url_for,
 )
+
 from models.appointment import Appointment
 from models.errors import (
     AppointmentAccessError,
@@ -16,6 +18,7 @@ from models.errors import (
     SlotUnavailableError,
 )
 from utils.decorators import role_required
+from utils.translation import t
 
 bp = Blueprint("appointment", __name__, url_prefix="/appointments")
 
@@ -27,6 +30,7 @@ def book():
     doctor_id = request.form.get("doctor_id", type=int)
     kind = request.form.get("type")
     reason = request.form.get("reason", "").strip()
+
     if (
         slot_id is None
         or doctor_id is None
@@ -34,10 +38,11 @@ def book():
         or len(reason) > 500
     ):
         abort(400)
+
     try:
         Appointment.book(session["user_id"], slot_id, kind, reason or None, doctor_id=doctor_id)
     except SlotUnavailableError:
-        flash("This slot is no longer free, please choose another one", "error")
+        flash(t("msg_slot_unavailable"), "error")
         return redirect(
             url_for(
                 "doctor_search.view_profile",
@@ -45,7 +50,8 @@ def book():
                 date=request.form.get("date"),
             )
         )
-    flash("Your appointment is booked", "success")
+
+    flash(t("msg_appointment_booked"), "success")
     return redirect(url_for("appointment.my_appointments"))
 
 
@@ -69,32 +75,42 @@ def back_after_cancel():
 @role_required("patient", "receptionist")
 def cancel(appointment_id):
     d = Appointment.cancellation_details(appointment_id)
+
     if d is None:
         abort(404)
+
     if session["role"] == "patient" and int(d.patient_id) != int(session["user_id"]):
         abort(403)
+
     if d.status != "Scheduled":
-        flash("Only scheduled appointments can be cancelled.", "error")
+        flash(t("msg_only_scheduled_cancel"), "error")
         return back_after_cancel()
+
     if d.start_time <= datetime.now():
-        flash("Past appointments cannot be cancelled.", "error")
+        flash(t("msg_past_cancel"), "error")
         return back_after_cancel()
+
     confirmed = request.form.get("confirmed") == "true"
+
     if Appointment.is_late_cancellation(appointment_id) and not confirmed:
         return render_template("patient/cancel_warning.html", appointment=d)
+
     try:
         Appointment.cancel(
             appointment_id, session["user_id"], session["role"], confirmed
         )
     except AppointmentAccessError:
         abort(403)
-    except (InvalidStateError, ValueError) as e:
-        flash(str(e), "error")
+    except (InvalidStateError, ValueError) as error:
+        flash(str(error), "error")
     except LookupError:
         abort(404)
     else:
-        flash("Appointment cancelled successfully.", "success")
+        flash(t("msg_appointment_cancelled"), "success")
+
     return back_after_cancel()
+
+
 @bp.get("/doctor")
 @role_required("doctor")
 def doctor_appointments():
@@ -126,6 +142,6 @@ def update_appointment_status(appointment_id):
     except InvalidStateError as error:
         flash(str(error), "error")
     else:
-        flash("Appointment status updated successfully.", "success")
+        flash(t("msg_appointment_updated"), "success")
 
     return redirect(url_for("appointment.doctor_appointments"))
