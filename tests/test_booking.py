@@ -6,7 +6,8 @@ import pytest
 
 from models import db
 from models.appointment import Appointment
-from models.errors import InvalidStateError, SlotUnavailableError
+from models.consultation_request import ConsultationRequest
+from models.errors import ConsultationError, InvalidStateError, SlotUnavailableError
 from models.slot import Slot
 
 DAY = date.today() + timedelta(days=30)
@@ -49,6 +50,11 @@ def data():
 
     db.execute("DELETE FROM notifications WHERE user_id IN (?, ?)", (doctor, patient))
     db.execute("DELETE FROM activity_logs WHERE user_id IN (?, ?)", (doctor, patient))
+    db.execute(
+        "DELETE FROM consultation_requests WHERE appointment_id IN "
+        "(SELECT appointment_id FROM appointments WHERE patient_id = ?)",
+        (patient,),
+    )
     db.execute("DELETE FROM appointments WHERE patient_id = ?", (patient,))
     db.execute("DELETE FROM slots WHERE doctor_id = ?", (doctor,))
     db.execute("DELETE FROM patients WHERE user_id = ?", (patient,))
@@ -110,7 +116,6 @@ def test_block_and_release(data):
     assert not Slot.block(slot_id, doctor)
 
 
-
 def test_booking_with_wrong_doctor_is_rejected(data):
     doctor, patient = data
     slot_id = first_slot(doctor)
@@ -170,3 +175,16 @@ def test_cancelled_appointment_cannot_be_rescheduled(data):
 
     with pytest.raises(InvalidStateError):
         Appointment.reschedule(aid, second, actor_id=patient)
+
+
+def test_cancelled_appointment_leaves_pending_consultations_and_rejects_link(data):
+    doctor, patient = data
+    aid = Appointment.book(patient, first_slot(doctor), "Online")
+    request_id = ConsultationRequest.create(aid, patient)
+    assert any(r.request_id == request_id for r in ConsultationRequest.find_pending())
+
+    Appointment.cancel(aid, patient, "patient")
+
+    assert not any(r.request_id == request_id for r in ConsultationRequest.find_pending())
+    with pytest.raises(ConsultationError):
+        ConsultationRequest.set_link(request_id, "https://meet.jit.si/test-room", actor_id=patient)
