@@ -606,16 +606,22 @@ form label:has(> input[type="radio"]:checked) {
 .dp-wrap {
   position: relative;
   margin-top: 5px;
+  margin-bottom: 0;
+}
+.dp-wrap.dp-open {
+  z-index: 80;
 }
 .dp-wrap input {
-  margin-top: 0;
+  box-sizing: border-box;
+  height: 42px;
+  margin: 0;
   padding-inline-end: 42px;
   font-variant-numeric: tabular-nums;
   cursor: pointer;
 }
 .dp-trigger {
   position: absolute;
-  inset-inline-end: 6px;
+  inset-inline-end: 5px;
   top: 50%;
   transform: translateY(-50%);
   display: inline-flex;
@@ -637,8 +643,8 @@ form label:has(> input[type="radio"]:checked) {
 .dp-popover {
   position: absolute;
   inset-inline-start: 0;
-  top: calc(100% + 8px);
-  z-index: 60;
+  top: calc(100% + 10px);
+  z-index: 90;
   width: 324px;
   background: var(--bg-canvas);
   border: 1px solid var(--border-default);
@@ -666,9 +672,11 @@ form label:has(> input[type="radio"]:checked) {
   gap: 6px;
 }
 .dp-select {
+  box-sizing: border-box;
   width: auto;
+  height: 32px;
   margin-top: 0;
-  padding: 5px 8px;
+  padding: 0 10px;
   border: 1px solid rgba(255, 255, 255, 0.25);
   border-radius: 7px;
   background: rgba(255, 255, 255, 0.14);
@@ -686,8 +694,13 @@ form label:has(> input[type="radio"]:checked) {
   box-shadow: none;
 }
 .dp-nav {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
   width: 32px;
   height: 32px;
+  padding: 0;
   border: 1px solid rgba(255, 255, 255, 0.22);
   border-radius: 8px;
   background: rgba(255, 255, 255, 0.12);
@@ -722,7 +735,13 @@ form label:has(> input[type="radio"]:checked) {
 }
 .dp-day {
   position: relative;
-  height: 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  height: 40px;
+  padding: 0;
+  line-height: 1;
   border: 1.5px solid transparent;
   border-radius: 9px;
   background: transparent;
@@ -746,6 +765,7 @@ form label:has(> input[type="radio"]:checked) {
   cursor: default;
 }
 .dp-today {
+  padding-bottom: 5px;
   background: var(--warning-bg);
   border-color: var(--warning-main);
   color: var(--brand-deep);
@@ -757,8 +777,8 @@ form label:has(> input[type="radio"]:checked) {
   bottom: 4px;
   left: 50%;
   transform: translateX(-50%);
-  width: 5px;
-  height: 5px;
+  width: 4px;
+  height: 4px;
   border-radius: 50%;
   background: var(--warning-main);
 }
@@ -786,7 +806,13 @@ form label:has(> input[type="radio"]:checked) {
 }
 .dp-btn-clear,
 .dp-btn-today {
-  padding: 5px 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  height: 32px;
+  padding: 0 12px;
+  line-height: 1;
   border-radius: 7px;
   font: inherit;
   font-size: 0.82rem;
@@ -1243,17 +1269,53 @@ main form[method="get" i]:not(.inline-form),
 main form:not([method]):not(.inline-form):not(:has(input[type="password"], textarea)),
 main form.search-form,
 main form.search-bar {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
   gap: 12px;
   padding: 16px 18px;
+  padding-inline-start: 22px;
   margin: 12px 0 22px;
   background: var(--bg-subtle);
   border: 1px solid var(--border-default);
-  border-inline-start: 4px solid var(--brand-primary);
   border-radius: 12px;
   box-shadow: var(--shadow-sm);
+}
+
+main form[method="get" i]:not(.inline-form)::before,
+main form:not([method]):not(.inline-form):not(:has(input[type="password"], textarea))::before,
+main form.search-form::before,
+main form.search-bar::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  top: 10px;
+  bottom: 10px;
+  width: 4px;
+  border-start-end-radius: 4px;
+  border-end-end-radius: 4px;
+  background: var(--brand-primary);
+  pointer-events: none;
+}
+
+main form[method="get" i]:not(.inline-form) > a.btn,
+main form:not([method]):not(.inline-form):not(:has(input[type="password"], textarea)) > a.btn,
+main form.search-form > a.btn,
+main form.search-bar > a.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex: 0 0 auto;
+  box-sizing: border-box;
+  height: 42px;
+  min-height: 42px;
+  margin: 0;
+  padding: 0 20px;
+  border-radius: 9px;
+  line-height: 1;
+  text-decoration: none;
 }
 
 main form[method="get" i]:not(.inline-form) > label:not(:has(input, select, .cs-wrap, .dp-wrap)),
