@@ -38,3 +38,35 @@ To validate **NFR-1** (system response time under concurrent load must remain un
 * **APDEX Score:** **1.000** across all endpoints (well within the `500 ms` toleration threshold).
 * **Response Time:** Average response time was **`3.91 ms`**, 95th percentile was **`7.00 ms`**, and maximum recorded latency was **`117 ms`** — well below the **`2000 ms`** NFR-1 threshold.
 * **Verdict:** **NFR-1 is satisfied.**
+
+
+## Authenticated Flow Test (logged-in patient)
+
+The first test above only covers public pages (`/` and `/doctors` redirect to `/login` for visitors). To measure the real pages, a second plan logs in as a patient (CSRF token extracted automatically) and requests the doctor search, a doctor profile, "My appointments" and the notification inbox. A content assertion on "My appointments" makes the test fail if the login does not succeed.
+
+| Parameter | Value |
+| :--- | :--- |
+| **Tool** | Apache JMeter 5.6.3 (Non-GUI CLI Mode) |
+| **Concurrent Users (Threads)** | 50 |
+| **Ramp-Up Period** | 10 seconds |
+| **Loop Count** | 5 (the cookies are cleared each loop, so every loop logs in again) |
+| **Response Time Threshold (NFR-1)** | <= 2000 ms |
+| **Test Plan File** | `tests/performance/nfr1_authenticated_test.jmx` |
+| **Raw Results File** | `tests/performance/nfr1_auth_results.jtl` |
+
+| Metric | Result |
+| :--- | :---: |
+| Top-level requests | 1500 |
+| Samples in the results file (including internal redirects) | 2250 |
+| Failed requests | 0 (0.00%) |
+| Share of samples answered within 2000 ms | 100.00% |
+| Average response time | 99 ms |
+| 95th percentile | 429 ms |
+| Maximum | 532 ms |
+| Throughput | 117.5 requests/s |
+
+**Verdict:** the requirement (at least 95% of requests within 2 seconds) is satisfied, with 100% of the samples within 2 seconds, also for the pages that need a login and query the database.
+
+Command used:
+
+    jmeter -n -t tests\performance\nfr1_authenticated_test.jmx -Jemail=<patient email> -Jpassword=<password> -Jspecialty_id=30 -Jdoctor_id=135 -l tests\performance\nfr1_auth_results.jtl
