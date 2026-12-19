@@ -7,6 +7,7 @@ from models import db
 from models.appointment import Appointment
 from models.notification import Notification
 from models.notification_service import NotificationService
+from models.prescription import Prescription
 from models.user import User
 
 
@@ -65,6 +66,18 @@ def _cleanup(user_ids, slot_ids):
     try:
         cur = conn.cursor()
         for sid in slot_ids:
+            cur.execute(
+                "DELETE FROM prescription_items WHERE prescription_id IN ("
+                "SELECT p.prescription_id FROM prescriptions p "
+                "JOIN appointments a ON a.appointment_id = p.appointment_id "
+                "WHERE a.slot_id = ?)",
+                (sid,),
+            )
+            cur.execute(
+                "DELETE FROM prescriptions WHERE appointment_id IN ("
+                "SELECT appointment_id FROM appointments WHERE slot_id = ?)",
+                (sid,),
+            )
             cur.execute("DELETE FROM appointments WHERE slot_id = ?", (sid,))
             cur.execute("DELETE FROM slots WHERE slot_id = ?", (sid,))
         for uid in user_ids:
@@ -130,5 +143,36 @@ def test_notifications_inbox_mark_read_and_reminders():
         resp = pat1_client.post("/notifications/read-all", data={"csrf_token": token_p1})
         assert resp.status_code == 302
         assert Notification.count_unread(pat1_id) == 0
+    finally:
+        _cleanup([doc_id, pat1_id, pat2_id], [slot_id])
+
+
+def test_prescription_issued_notifies_patient_and_logs_activity():
+    create_app("testing")
+    doc_id, pat1_id, pat2_id, slot_id = _setup()
+    try:
+        aid = Appointment.book(pat1_id, slot_id, "In-person", "Checkup", doctor_id=doc_id)
+        items = [
+            {
+                "drug_name": "Aspirin",
+                "dosage": "75mg",
+                "frequency": "Once daily",
+                "duration": "30 days",
+            }
+        ]
+        rx_id = Prescription.issue(aid, doc_id, items, "Take after meals")
+        assert rx_id > 0
+
+        pat_notifs = Notification.list_for_user(pat1_id)
+        assert any(
+            n.type == "prescription_issued" and f"#{rx_id}" in n.message
+            for n in pat_notifs
+        )
+
+        logs = db.query(
+            "SELECT action, details FROM activity_logs WHERE user_id = ? AND action = ?",
+            (doc_id, "prescription_issued"),
+        )
+        assert any(f"#{rx_id}" in (row.details or "") for row in logs)
     finally:
         _cleanup([doc_id, pat1_id, pat2_id], [slot_id])
