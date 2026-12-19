@@ -25,9 +25,10 @@ jobs:
           --health-retries 30
 
     env:
-      SECRET_KEY: "ci-only-test-secret-key"
+      SECRET_KEY: "ci-only-8c4f2a9e7b1d6305e8a4c2f9b7d1e603"
       DB_CONNECTION: "DRIVER={ODBC Driver 18 for SQL Server};SERVER=127.0.0.1,1433;DATABASE=ClinicDB;UID=sa;PWD=ClinicCI!2026Strong;Encrypt=yes;TrustServerCertificate=yes"
       MAIL_ENABLED: "false"
+      PUBLIC_BASE_URL: "http://127.0.0.1:5000"
 
     steps:
       - name: Checkout repository
@@ -59,14 +60,16 @@ jobs:
 
       - name: Initialize ClinicDB schema and seed data
         run: |
-          /opt/mssql-tools18/bin/sqlcmd -S 127.0.0.1,1433 -U sa -P "ClinicCI!2026Strong" -C -b -i deployment/schema.sql
-          /opt/mssql-tools18/bin/sqlcmd -S 127.0.0.1,1433 -U sa -P "ClinicCI!2026Strong" -C -b -i deployment/seed.sql
+          set -euo pipefail
+          /opt/mssql-tools18/bin/sqlcmd -S 127.0.0.1,1433 -U sa -P "ClinicCI!2026Strong" -C -b -I -i deployment/schema.sql
+          /opt/mssql-tools18/bin/sqlcmd -S 127.0.0.1,1433 -U sa -P "ClinicCI!2026Strong" -C -b -I -i deployment/seed.sql
 
       - name: Run automated pytest suite
         run: |
-          pytest -v
+          python -m pytest -v
 
       - name: Build and verify Docker image
         run: |
+          set -euo pipefail
           docker build -t doctor-portal:ci .
-          docker run --rm -e SECRET_KEY="ci-only-test-secret-key" -e MAIL_ENABLED="false" doctor-portal:ci python -c "import pyodbc, flask, gunicorn, wsgi; assert wsgi.app is not None; print('ODBC drivers:', pyodbc.drivers())"
+          docker run --rm -e SECRET_KEY -e MAIL_ENABLED -e PUBLIC_BASE_URL -e DB_CONNECTION doctor-portal:ci python -c "import pyodbc, flask, gunicorn, wsgi; assert wsgi.app is not None; print('ODBC drivers:', pyodbc.drivers())"
