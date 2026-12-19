@@ -1,9 +1,4 @@
- nour-search-staff
 {% extends "base.html" %}
-
-
-{% extends "base.html" %}
- main
 {% block content %}
 <div class="container">
     <h2>{{ t('appointments_title') }}</h2>
@@ -53,18 +48,14 @@
 
         {% if appointment.status == "Completed" %}
         <hr>
-nour-search-staff
-        <h5>Prescription</h5>
-        <a href="/doctor/appointments/{{ appointment.appointment_id }}/prescription"
+        <h5>{{ t('prescription_number') }}</h5>
+        <a href="{{ url_for('prescription.issue', appointment_id=appointment.appointment_id) }}"
            class="btn btn-success mb-2">
-            Issue Prescription
+            {{ t('issue_prescription') }}
         </a>
 
         <hr>
-        <h5>Schedule Follow-up</h5>
-
         <h5>{{ t('schedule_followup_title') }}</h5>
- main
 
         <form method="POST"
               action="{{ url_for('follow_up.schedule', appointment_id=appointment.appointment_id) }}">

@@ -2,4 +2,59 @@
 {% block content %}
 <h1>{{ t('dashboard') }}</h1>
 <p><a class="btn" href="{{ url_for('admin.create_staff') }}">{{ t('create_staff') }}</a></p>
+
+<h2>{{ t('admin_stats') }}</h2>
+<table>
+  <tbody>
+    {% for status, total in stats.items() %}
+    <tr><td>{{ status }}</td><td>{{ total }}</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<h2>{{ t('admin_users') }}</h2>
+<table>
+  <tbody>
+    {% for u in users %}
+    <tr><td>{{ u.role }}</td><td>{{ u.total }}</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<h2>{{ t('locked_accounts') }}</h2>
+{% for u in locked %}
+<form method="post" action="{{ url_for('admin.unlock_user', user_id=u.user_id) }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {{ u.full_name }} ({{ u.email }}) · {{ u.locked_until.strftime('%H:%M:%S') }}
+  <button type="submit">{{ t('unlock') }}</button>
+</form>
+{% else %}
+<p>{{ t('no_locked') }}</p>
+{% endfor %}
+
+<h2>{{ t('admin_logs') }}</h2>
+<form method="get">
+  <label>{{ t('start_date') }} <input type="date" name="start" value="{{ start }}"></label>
+  <label>{{ t('end_date') }} <input type="date" name="end" value="{{ end }}"></label>
+  <button type="submit">{{ t('filter') }}</button>
+  <a class="btn" href="{{ url_for('admin.export_logs', start=start, end=end) }}">{{ t('export_csv') }}</a>
+</form>
+<table>
+  <thead>
+    <tr>
+      <th>{{ t('col_time') }}</th><th>{{ t('col_user') }}</th>
+      <th>{{ t('col_action') }}</th><th>{{ t('col_details') }}</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for l in logs %}
+    <tr>
+      <td>{{ l.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+      <td>{{ l.full_name or '-' }}</td>
+      <td>{{ l.action }}</td>
+      <td>{{ l.details or '' }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
 {% endblock %}
