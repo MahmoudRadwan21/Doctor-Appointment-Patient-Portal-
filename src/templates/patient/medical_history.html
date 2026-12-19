@@ -1,4 +1,4 @@
-{% extends 'base.html' %}
+﻿{% extends 'base.html' %}
 
 {% block title %}
     My medical history
@@ -8,7 +8,7 @@
 
 <section class="card">
 
-    <h1>My medical history</h1>
+    <h1>{{ 'تاريخي المرضي' if lang == 'ar' else 'My medical history' }}</h1>
 
     {% if read_only %}
 
@@ -53,27 +53,27 @@
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
             <label>
-                Diagnoses
+                {{ 'التشخيصات' if lang == 'ar' else 'Diagnoses' }}
                 <textarea name="diagnoses" maxlength="2000">{{ latest.diagnoses if latest else '' }}</textarea>
             </label>
 
             <label>
-                Allergies
+                {{ 'الحساسية' if lang == 'ar' else 'Allergies' }}
                 <textarea name="allergies" maxlength="2000">{{ latest.allergies if latest else '' }}</textarea>
             </label>
 
             <label>
-                Chronic conditions
+                {{ 'الأمراض المزمنة' if lang == 'ar' else 'Chronic conditions' }}
                 <textarea name="chronic_conditions" maxlength="2000">{{ latest.chronic_conditions if latest else '' }}</textarea>
             </label>
 
             <label>
-                Notes
+                {{ 'ملاحظات' if lang == 'ar' else 'Notes' }}
                 <textarea name="notes" maxlength="2000">{{ latest.notes if latest else '' }}</textarea>
             </label>
 
             <button class="btn btn-primary">
-                Save as new version
+                {{ 'حفظ كنسخة جديدة' if lang == 'ar' else 'Save as new version' }}
             </button>
 
         </form>
@@ -111,3 +111,4 @@
 </section>
 
 {% endblock %}
+

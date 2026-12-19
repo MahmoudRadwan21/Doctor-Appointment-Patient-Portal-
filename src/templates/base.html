@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="{{ lang }}" dir="{{ 'rtl' if lang == 'ar' else 'ltr' }}">
 <head>
   <meta charset="UTF-8">
@@ -43,6 +43,7 @@
         <a href="{{ url_for('auth.login') }}"{% if request.endpoint == 'auth.login' %} aria-current="page"{% endif %}>{{ t('nav_login') }}</a>
         <a href="{{ url_for('auth.register') }}"{% if request.endpoint == 'auth.register' %} aria-current="page"{% endif %}>{{ t('nav_register') }}</a>
       {% endif %}
+
       <form method="post" action="{{ url_for('language.switch') }}" class="inline-form lang-switch" aria-label="{{ t('lang_switch_label') }}">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <input type="hidden" name="next" value="{{ request.full_path if request.query_string else request.path }}">
