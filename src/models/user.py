@@ -71,11 +71,26 @@ class User:
         return cursor.fetchone()[0]
 
     @staticmethod
-    def register_patient(full_name, email, password, phone, date_of_birth, gender):
+    def register_patient(
+        full_name,
+        email,
+        password,
+        phone,
+        date_of_birth,
+        gender,
+        must_change_password=False,
+    ):
         conn = db.get_connection()
         try:
             cursor = conn.cursor()
-            user_id = User.create(cursor, full_name, email, password, "patient")
+            user_id = User.create(
+                cursor,
+                full_name,
+                email,
+                password,
+                "patient",
+                must_change_password=must_change_password,
+            )
             cursor.execute(
                 "INSERT INTO patients (user_id, phone, date_of_birth, gender, consent_at) "
                 "VALUES (?, ?, ?, ?, ?)",

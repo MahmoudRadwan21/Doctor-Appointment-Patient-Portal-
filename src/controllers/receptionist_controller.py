@@ -1,20 +1,26 @@
+import re
+import secrets
 from datetime import date, datetime
 
 from flask import (
     Blueprint, abort, flash, redirect, render_template, request, session, url_for,
 )
 
+from models.activity_logger import ActivityLogger
 from models.appointment import Appointment
 from models.doctor import Doctor
 from models.errors import InvalidStateError, SlotUnavailableError
 from models.patient import Patient
 from models.slot import Slot
+from models.user import EmailAlreadyUsedError, User
 from utils.decorators import role_required
 from utils.translation import t
 
 bp = Blueprint("receptionist", __name__, url_prefix="/reception")
 
 STATUSES = ("Scheduled", "Completed", "Cancelled", "No-Show")
+EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+PHONE_RE = re.compile(r"^[0-9+\-\s]{6,20}$")
 
 
 def parse_day(text):
@@ -82,6 +88,58 @@ def book_form():
     )
 
 
+@bp.post("/register-patient")
+@role_required("receptionist")
+def register_patient():
+    """FR-12 (UC-12 alt flow): register a walk-in patient with a temporary password."""
+    full_name = request.form.get("full_name", "").strip()
+    email = request.form.get("email", "").strip()
+    phone = request.form.get("phone", "").strip()
+    dob_text = request.form.get("date_of_birth", "").strip()
+    gender = request.form.get("gender", "")
+    consent = request.form.get("consent") == "on"
+
+    try:
+        dob = date.fromisoformat(dob_text)
+    except ValueError:
+        dob = None
+
+    valid = (
+        bool(full_name) and len(full_name) <= 100
+        and bool(email) and len(email) <= 255 and bool(EMAIL_RE.match(email))
+        and (not phone or bool(PHONE_RE.match(phone)))
+        and dob is not None and 1900 <= dob.year and dob <= date.today()
+        and gender in ("Male", "Female")
+        and consent
+    )
+    if not valid:
+        flash(t("rec_reg_invalid"), "error")
+        return redirect(url_for("receptionist.book_form"))
+
+    temp_password = secrets.token_urlsafe(9)
+    try:
+        patient_id = User.register_patient(
+            full_name,
+            email,
+            temp_password,
+            phone or None,
+            dob,
+            gender,
+            must_change_password=True,
+        )
+    except EmailAlreadyUsedError:
+        flash(t("rec_email_used"), "error")
+        return redirect(url_for("receptionist.book_form"))
+
+    ActivityLogger.log(
+        session["user_id"],
+        "receptionist_registered_patient",
+        f"Registered patient #{patient_id}",
+    )
+    flash(t("rec_patient_registered", email=email, password=temp_password), "success")
+    return redirect(url_for("receptionist.book_form", patient_id=patient_id))
+
+
 @bp.post("/book")
 @role_required("receptionist")
 def book():
@@ -114,7 +172,6 @@ def book():
         )
     flash(t("rec_booked"), "success")
     return redirect(url_for("receptionist.appointment_list"))
-
 
 
 @bp.get("/appointments/<int:appointment_id>/reschedule")

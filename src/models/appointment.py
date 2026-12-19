@@ -200,7 +200,9 @@ class Appointment:
         sql = (
             "SELECT a.appointment_id, a.status, a.type, a.reason, "
             "s.start_time, s.end_time, s.doctor_id, du.full_name AS doctor_name, "
-            "a.patient_id, pu.full_name AS patient_name "
+            "a.patient_id, pu.full_name AS patient_name, "
+            "(SELECT COUNT(*) FROM appointments ns "
+            " WHERE ns.patient_id = a.patient_id AND ns.status = 'No-Show') AS no_show_count "
             "FROM appointments a "
             "JOIN slots s ON s.slot_id = a.slot_id "
             "JOIN users du ON du.user_id = s.doctor_id "
@@ -219,7 +221,6 @@ class Appointment:
             params.append(day)
         sql += " ORDER BY s.start_time DESC"
         return db.query(sql, tuple(params))
-
 
     @staticmethod
     def reschedule(aid, new_slot_id, actor_id, now=None):
