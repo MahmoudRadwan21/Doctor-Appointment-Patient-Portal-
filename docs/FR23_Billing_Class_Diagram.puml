@@ -1,0 +1,27 @@
+@startuml
+skinparam classAttributeIconSize 0
+class Invoice {
+ +validate_items(items)
+ +create(appointment_id, created_by, items)
+ +list_for_patient(patient_id)
+ +find_for_user(invoice_id, user_id, role)
+ +update_status(invoice_id, status)
+}
+class InvoiceRepository {
+ +appointment_summary(appointment_id)
+ +invoice_exists_for_appointment(appointment_id)
+ +create(appointment_id, patient_id, created_by, items)
+ +find_by_id(invoice_id)
+ +list_for_patient(patient_id)
+ +update_status(invoice_id, status)
+}
+class BillingController
+class InvoiceItem
+class Appointment
+class Patient
+BillingController --> Invoice
+Invoice --> InvoiceRepository : delegates SQL
+Invoice "1" *-- "1..*" InvoiceItem
+Invoice "*" --> "1" Appointment
+Invoice "*" --> "1" Patient
+@enduml
