@@ -4,6 +4,7 @@
     "July", "August", "September", "October", "November", "December"
   ];
   var DAYS = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
+  var activeClose = null;
 
   function pad(n) {
     return n < 10 ? "0" + n : "" + n;
@@ -164,6 +165,7 @@
     }
 
     function open() {
+      if (activeClose && activeClose !== close) { activeClose(); }
       var parsed = parseISO(input.value);
       if (parsed) {
         viewYear = parsed.getFullYear();
@@ -175,11 +177,13 @@
       render();
       pop.hidden = false;
       wrap.classList.add("dp-open");
+      activeClose = close;
     }
 
     function close() {
       pop.hidden = true;
       wrap.classList.remove("dp-open");
+      if (activeClose === close) { activeClose = null; }
     }
 
     trigger.addEventListener("click", function (e) {
