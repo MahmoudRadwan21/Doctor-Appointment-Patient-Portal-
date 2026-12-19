@@ -1,3 +1,4 @@
+from datetime import timedelta
 import os
 
 from dotenv import load_dotenv
@@ -6,6 +7,9 @@ load_dotenv()
 
 
 class Config:
+    PERMANENT_SESSION_LIFETIME = timedelta(minutes=int(os.getenv("SESSION_IDLE_MINUTES", "30")))
+    MAX_CONTENT_LENGTH = 1024 * 1024
+    PUBLIC_BASE_URL = os.getenv("PUBLIC_BASE_URL", "").rstrip("/")
     SECRET_KEY = os.getenv("SECRET_KEY", "dev-only-secret")
     SESSION_COOKIE_HTTPONLY = True
     SESSION_COOKIE_SAMESITE = "Lax"

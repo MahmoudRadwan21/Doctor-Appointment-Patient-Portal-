@@ -9,6 +9,25 @@ from utils.csrf import check_csrf, get_token
 from utils.translation import t
 
 
+_INSECURE_SECRET_KEYS = ('', 'dev-only-secret', 'change-me', 'change-me-to-a-long-random-string', 'change-me')
+
+
+def _is_production(name):
+    import os as _os
+    value = name if name is not None else (_os.getenv("APP_ENV") or _os.getenv("FLASK_ENV") or "")
+    return "production" in str(value).lower()
+
+
+def _validate_production_config(app):
+    """Fail fast instead of silently running production with a default secret."""
+    key = app.config.get("SECRET_KEY") or ""
+    if key in _INSECURE_SECRET_KEYS:
+        raise RuntimeError("SECRET_KEY is missing or a default value; set a strong SECRET_KEY in the environment.")
+    mail_on = str(app.config.get("MAIL_ENABLED", "")).strip().lower() in ("1", "true", "yes", "on")
+    if mail_on and not app.config.get("PUBLIC_BASE_URL"):
+        raise RuntimeError("PUBLIC_BASE_URL must be set in production when MAIL_ENABLED is true.")
+
+
 def create_app(config_name="development"):
     app = Flask(__name__)
     app.config.from_object(config_by_name[config_name])
@@ -54,6 +73,8 @@ def create_app(config_name="development"):
 
     register_blueprints(app)
     import models.cancellation_subscribers  # registers FR-9 Observer subscribers
+    if _is_production(config_name):
+        _validate_production_config(app)
     return app
 
 

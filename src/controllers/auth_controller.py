@@ -41,6 +41,7 @@ def start_session(user):
     session["lang"] = user.preferred_language or "en"
     session["full_name"] = user.full_name
     session["must_change_password"] = bool(user.must_change_password)
+    session.permanent = True  # idle timeout = PERMANENT_SESSION_LIFETIME
 
 
 def parse_birth_date(text):
