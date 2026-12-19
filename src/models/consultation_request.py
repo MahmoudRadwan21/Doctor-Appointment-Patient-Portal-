@@ -78,7 +78,8 @@ class ConsultationRequest:
             "JOIN slots s ON s.slot_id = a.slot_id "
             "JOIN users pu ON pu.user_id = a.patient_id "
             "JOIN users du ON du.user_id = s.doctor_id "
-            "WHERE cr.status = 'Pending' "
+            "WHERE cr.status = 'Pending' AND a.status = 'Scheduled' "
+            "AND s.start_time > SYSDATETIME() "
             "ORDER BY s.start_time ASC"
         )
 
@@ -95,7 +96,7 @@ class ConsultationRequest:
             "JOIN slots s ON s.slot_id = a.slot_id "
             "JOIN users pu ON pu.user_id = a.patient_id "
             "JOIN users du ON du.user_id = s.doctor_id "
-            "WHERE cr.status = 'Link Sent' "
+            "WHERE cr.status = 'Link Sent' AND a.status = 'Scheduled' "
             "ORDER BY cr.created_at DESC"
         )
 
@@ -111,7 +112,7 @@ class ConsultationRequest:
         try:
             cur = conn.cursor()
             cur.execute(
-                "SELECT cr.status, cr.appointment_id, a.patient_id, s.doctor_id, s.start_time "
+                "SELECT cr.status, cr.appointment_id, a.patient_id, s.doctor_id, s.start_time, a.status "
                 "FROM consultation_requests cr WITH (UPDLOCK, ROWLOCK) "
                 "JOIN appointments a ON a.appointment_id = cr.appointment_id "
                 "JOIN slots s ON s.slot_id = a.slot_id "
@@ -122,7 +123,9 @@ class ConsultationRequest:
             if row is None:
                 raise ConsultationError("Consultation request not found.")
 
-            status, appointment_id, patient_id, doctor_id, start_time = row
+            status, appointment_id, patient_id, doctor_id, start_time, appt_status = row
+            if appt_status != "Scheduled":
+                raise ConsultationError("The appointment is no longer scheduled.")
             if status != "Pending":
                 raise ConsultationError("Meeting link has already been set for this request.")
 
