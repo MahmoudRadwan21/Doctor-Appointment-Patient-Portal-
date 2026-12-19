@@ -203,3 +203,5 @@ CREATE TABLE favorite_doctors (
     created_at DATETIME2 NOT NULL DEFAULT SYSDATETIME(),
     PRIMARY KEY (patient_id, doctor_id)
 );
+
+ALTER TABLE users ADD profile_picture NVARCHAR(255) NULL;
