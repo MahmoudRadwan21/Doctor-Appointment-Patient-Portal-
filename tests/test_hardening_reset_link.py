@@ -6,8 +6,7 @@ A forged Host header must never end up inside an emailed reset link
 import pytest
 
 from app import create_app
-from controllers import auth_controller
-
+from controllers.auth import auth_controller
 
 @pytest.fixture
 def client():

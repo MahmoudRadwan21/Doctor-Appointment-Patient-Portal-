@@ -2,7 +2,7 @@ from datetime import date
 
 import pytest
 
-from controllers.auth_controller import read_birth_date
+from controllers.auth.auth_controller import read_birth_date
 
 
 def fields(day, month, year):

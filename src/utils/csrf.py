@@ -1,6 +1,6 @@
 import secrets
 
-from flask import abort, request, session
+from flask import abort, current_app, request, session
 
 
 def get_token():
@@ -10,6 +10,8 @@ def get_token():
 
 
 def check_csrf():
+    if not current_app.config.get("CSRF_ENABLED", True):
+        return
     if request.method not in ("POST", "PUT", "PATCH", "DELETE"):
         return
     sent = request.form.get("csrf_token") or request.headers.get("X-CSRF-Token")
