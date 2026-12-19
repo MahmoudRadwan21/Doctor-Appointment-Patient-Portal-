@@ -192,3 +192,29 @@ class Appointment:
             raise
         finally:
             conn.close()
+
+    @staticmethod
+    def list_all(status=None, doctor_id=None, day=None):
+        """FR-12: every appointment, optionally filtered, for the receptionist."""
+        sql = (
+            "SELECT a.appointment_id, a.status, a.type, a.reason, "
+            "s.start_time, s.end_time, s.doctor_id, du.full_name AS doctor_name, "
+            "a.patient_id, pu.full_name AS patient_name "
+            "FROM appointments a "
+            "JOIN slots s ON s.slot_id = a.slot_id "
+            "JOIN users du ON du.user_id = s.doctor_id "
+            "JOIN users pu ON pu.user_id = a.patient_id "
+            "WHERE 1 = 1"
+        )
+        params = []
+        if status:
+            sql += " AND a.status = ?"
+            params.append(status)
+        if doctor_id:
+            sql += " AND s.doctor_id = ?"
+            params.append(doctor_id)
+        if day:
+            sql += " AND CAST(s.start_time AS DATE) = ?"
+            params.append(day)
+        sql += " ORDER BY s.start_time DESC"
+        return db.query(sql, tuple(params))

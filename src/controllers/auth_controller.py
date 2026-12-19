@@ -19,7 +19,7 @@ bp = Blueprint("auth", __name__)
 ROLE_HOME = {
     "patient": "patient.dashboard",
     "doctor": "schedule.view",
-    "receptionist": "appointment.appointment_list",
+    "receptionist": "receptionist.appointment_list",
     "admin": "admin.dashboard",
 }
 
