@@ -195,7 +195,7 @@ def request_reset():
     user = User.find_by_email(email)
     if user is not None and user.is_active:
         raw_token = PasswordResetToken.generate(user.user_id)
-        reset_url = url_for("auth.reset_password", token=raw_token, _external=True)
+        reset_url = _reset_link(raw_token)
         mail_config = {
             "MAIL_ENABLED": current_app.config.get("MAIL_ENABLED", False),
             "MAIL_HOST": current_app.config.get("MAIL_HOST", ""),
@@ -281,3 +281,12 @@ def change_password():
     session.pop("csrf_token", None)
     flash(t("msg_password_changed"), "success")
     return redirect(url_for("auth.home"))
+
+
+def _reset_link(raw_token):
+    """Build the reset URL from PUBLIC_BASE_URL so a forged Host header cannot poison the e-mailed link."""
+    from flask import current_app, url_for
+    base = (current_app.config.get("PUBLIC_BASE_URL") or "").rstrip("/")
+    if base:
+        return base + url_for("auth.reset_password", token=raw_token)
+    return url_for("auth.reset_password", token=raw_token, _external=True)
