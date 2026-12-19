@@ -6,14 +6,19 @@ load_dotenv()
 
 
 class Config:
+    ENV_NAME = "base"
     SECRET_KEY = os.getenv("SECRET_KEY", "dev-only-secret")
     SESSION_COOKIE_HTTPONLY = True
     SESSION_COOKIE_SAMESITE = "Lax"
     SESSION_COOKIE_SECURE = False
     TESTING = False
     DEBUG = False
+    CSRF_ENABLED = True
 
-    # FR-20: Optional SMTP email delivery (disabled by default; CI/Docker-safe)
+   
+    DB_CONNECTION = os.getenv("DB_CONNECTION", "")
+
+
     MAIL_ENABLED = os.getenv("MAIL_ENABLED", "false").lower() == "true"
     MAIL_HOST = os.getenv("MAIL_HOST", "")
     MAIL_PORT = int(os.getenv("MAIL_PORT", "587"))
@@ -24,16 +29,26 @@ class Config:
 
 
 class DevelopmentConfig(Config):
+    ENV_NAME = "development"
     DEBUG = True
+    DB_CONNECTION = os.getenv("DEV_DB_CONNECTION") or os.getenv("DB_CONNECTION", "")
 
 
 class TestingConfig(Config):
+    ENV_NAME = "testing"
     TESTING = True
+    DEBUG = False
     MAIL_ENABLED = False
+    SECRET_KEY = "test-secret-key"
+    DB_CONNECTION = os.getenv("TEST_DB_CONNECTION") or os.getenv("DB_CONNECTION", "")
 
 
 class ProductionConfig(Config):
+    ENV_NAME = "production"
+    DEBUG = False
+    TESTING = False
     SESSION_COOKIE_SECURE = True
+    DB_CONNECTION = os.getenv("PROD_DB_CONNECTION") or os.getenv("DB_CONNECTION", "")
 
 
 config_by_name = {
@@ -41,3 +56,10 @@ config_by_name = {
     "testing": TestingConfig,
     "production": ProductionConfig,
 }
+
+
+def get_config(config_name="development"):
+    if config_name not in config_by_name:
+        valid = ", ".join(sorted(config_by_name.keys()))
+        raise ValueError(f"Unknown config_name '{config_name}'. Valid options: {valid}")
+    return config_by_name[config_name]

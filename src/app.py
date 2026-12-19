@@ -2,17 +2,37 @@ import importlib
 import os
 import pkgutil
 
-from flask import Flask, session
+from flask import Flask, jsonify, request, session
 
-from config import config_by_name
+from config import get_config
+from models.db import DatabaseManager
 from utils.csrf import check_csrf, get_token
 from utils.translation import t
 
 
-def create_app(config_name="development"):
+def create_app(config_name="development", config_overrides=None):
     app = Flask(__name__)
-    app.config.from_object(config_by_name[config_name])
 
+    config_cls = get_config(config_name)
+    app.config.from_object(config_cls)
+    if config_overrides:
+        app.config.update(config_overrides)
+
+    init_extensions(app)
+    register_hooks(app)
+    register_error_handlers(app)
+    register_blueprints(app)
+    import models.cancellation_subscribers
+
+    return app
+
+
+def init_extensions(app):
+    db_manager = DatabaseManager.get_instance()
+    db_manager.init_app(app)
+
+
+def register_hooks(app):
     app.before_request(check_csrf)
     app.jinja_env.globals["csrf_token"] = get_token
     app.jinja_env.globals["t"] = t
@@ -32,9 +52,19 @@ def create_app(config_name="development"):
             "unread_notifications": unread,
         }
 
-    register_blueprints(app)
-    import models.cancellation_subscribers  # registers FR-9 Observer subscribers
-    return app
+
+def register_error_handlers(app):
+    @app.errorhandler(404)
+    def not_found(error):
+        if request.accept_mimetypes.best == "application/json":
+            return jsonify({"error": "Not found"}), 404
+        return "Page not found", 404
+
+    @app.errorhandler(500)
+    def internal_error(error):
+        if request.accept_mimetypes.best == "application/json":
+            return jsonify({"error": "Internal server error"}), 500
+        return "Internal server error", 500
 
 
 def register_blueprints(app):
