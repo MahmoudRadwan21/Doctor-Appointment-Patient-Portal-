@@ -40,3 +40,12 @@ def test_receptionist_can_open_book_page():
 def test_book_page_with_unknown_patient_still_renders():
     response = client_as("receptionist").get("/reception/book?patient_id=999999999")
     assert response.status_code == 200
+
+
+def test_patient_cannot_open_reschedule_page():
+    assert client_as("patient").get("/reception/appointments/1/reschedule").status_code == 403
+
+
+def test_reschedule_page_for_unknown_appointment_is_404():
+    response = client_as("receptionist").get("/reception/appointments/999999999/reschedule")
+    assert response.status_code == 404

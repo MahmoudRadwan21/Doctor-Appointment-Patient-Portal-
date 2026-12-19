@@ -1,12 +1,12 @@
 from datetime import date, datetime
 
 from flask import (
-    Blueprint, abort, flash, redirect, render_template, request, url_for,
+    Blueprint, abort, flash, redirect, render_template, request, session, url_for,
 )
 
 from models.appointment import Appointment
 from models.doctor import Doctor
-from models.errors import SlotUnavailableError
+from models.errors import InvalidStateError, SlotUnavailableError
 from models.patient import Patient
 from models.slot import Slot
 from utils.decorators import role_required
@@ -113,4 +113,57 @@ def book():
             )
         )
     flash(t("rec_booked"), "success")
+    return redirect(url_for("receptionist.appointment_list"))
+
+
+
+@bp.get("/appointments/<int:appointment_id>/reschedule")
+@role_required("receptionist")
+def reschedule_form(appointment_id):
+    details = Appointment.cancellation_details(appointment_id)
+    if details is None:
+        abort(404)
+    now = datetime.now()
+    if details.status != "Scheduled" or details.start_time <= now:
+        flash(t("rec_cannot_reschedule"), "error")
+        return redirect(url_for("receptionist.appointment_list"))
+
+    day = parse_day(request.args.get("day", ""))
+    if request.args.get("day") is None:
+        day = max(details.start_time.date(), date.today())
+
+    return render_template(
+        "receptionist/reschedule.html",
+        appointment=details,
+        doctor=Doctor.find_by_id(details.doctor_id),
+        patient=Patient.find_by_id(details.patient_id),
+        day=day,
+        slots=Slot.find_available(details.doctor_id, day),
+        now=now,
+    )
+
+
+@bp.post("/appointments/<int:appointment_id>/reschedule")
+@role_required("receptionist")
+def reschedule(appointment_id):
+    slot_id = request.form.get("slot_id", type=int)
+    day = request.form.get("day", "")
+    if slot_id is None:
+        abort(400)
+    try:
+        Appointment.reschedule(appointment_id, slot_id, session["user_id"])
+    except LookupError:
+        abort(404)
+    except SlotUnavailableError:
+        flash(t("rec_slot_taken"), "error")
+        return redirect(
+            url_for(
+                "receptionist.reschedule_form",
+                appointment_id=appointment_id, day=day,
+            )
+        )
+    except InvalidStateError:
+        flash(t("rec_cannot_reschedule"), "error")
+        return redirect(url_for("receptionist.appointment_list"))
+    flash(t("rec_rescheduled"), "success")
     return redirect(url_for("receptionist.appointment_list"))

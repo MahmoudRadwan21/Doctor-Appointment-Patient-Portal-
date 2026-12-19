@@ -6,7 +6,7 @@ import pytest
 
 from models import db
 from models.appointment import Appointment
-from models.errors import SlotUnavailableError
+from models.errors import InvalidStateError, SlotUnavailableError
 from models.slot import Slot
 
 DAY = date.today() + timedelta(days=30)
@@ -47,6 +47,8 @@ def data():
 
     yield doctor, patient
 
+    db.execute("DELETE FROM notifications WHERE user_id IN (?, ?)", (doctor, patient))
+    db.execute("DELETE FROM activity_logs WHERE user_id IN (?, ?)", (doctor, patient))
     db.execute("DELETE FROM appointments WHERE patient_id = ?", (patient,))
     db.execute("DELETE FROM slots WHERE doctor_id = ?", (doctor,))
     db.execute("DELETE FROM patients WHERE user_id = ?", (patient,))
@@ -121,3 +123,50 @@ def test_booking_with_matching_doctor_succeeds(data):
     doctor, patient = data
     slot_id = first_slot(doctor)
     assert Appointment.book(patient, slot_id, "Online", doctor_id=doctor)
+
+
+def two_slots(doctor):
+    Slot.generate(doctor, DAY, time(9), time(10))
+    rows = Slot.find_available(doctor, DAY)
+    return rows[0].slot_id, rows[1].slot_id
+
+
+def appointment_slot(aid):
+    return db.query("SELECT slot_id FROM appointments WHERE appointment_id = ?", (aid,))[0][0]
+
+
+def slot_status(slot_id):
+    return db.query("SELECT status FROM slots WHERE slot_id = ?", (slot_id,))[0][0]
+
+
+def test_reschedule_moves_appointment_and_swaps_slot_status(data):
+    doctor, patient = data
+    first, second = two_slots(doctor)
+    aid = Appointment.book(patient, first, "Online")
+
+    Appointment.reschedule(aid, second, actor_id=patient)
+
+    assert appointment_slot(aid) == second
+    assert slot_status(first) == "Available"
+    assert slot_status(second) == "Booked"
+
+
+def test_reschedule_to_a_booked_slot_is_rejected(data):
+    doctor, patient = data
+    first, second = two_slots(doctor)
+    aid = Appointment.book(patient, first, "Online")
+    Appointment.book(patient, second, "Online")
+
+    with pytest.raises(SlotUnavailableError):
+        Appointment.reschedule(aid, second, actor_id=patient)
+    assert appointment_slot(aid) == first
+
+
+def test_cancelled_appointment_cannot_be_rescheduled(data):
+    doctor, patient = data
+    first, second = two_slots(doctor)
+    aid = Appointment.book(patient, first, "Online")
+    Appointment.cancel(aid, patient, "patient")
+
+    with pytest.raises(InvalidStateError):
+        Appointment.reschedule(aid, second, actor_id=patient)
