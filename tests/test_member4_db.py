@@ -157,3 +157,72 @@ def test_only_the_patients_doctor_can_view_history(data):
     assert [p.user_id for p in MedicalHistory.list_patients(data["doctor"])] == [
         data["patient"]
     ]
+def test_doctor_can_complete_past_appointment(data):
+    appointment_id, _ = make_appointment(data, -2)
+
+    result = Appointment.update_status(
+        appointment_id,
+        data["doctor"],
+        "Completed",
+    )
+
+    assert result is True
+    assert status_of(appointment_id) == "Completed"
+
+
+def test_doctor_can_mark_past_appointment_no_show(data):
+    appointment_id, _ = make_appointment(data, -2)
+
+    result = Appointment.update_status(
+        appointment_id,
+        data["doctor"],
+        "No-Show",
+    )
+
+    assert result is True
+    assert status_of(appointment_id) == "No-Show"
+
+
+def test_doctor_cannot_update_another_doctors_appointment(data):
+    appointment_id, _ = make_appointment(data, -2)
+    client = client_for(data["other_doctor"], "doctor")
+
+    response = client.post(
+        f"/appointments/{appointment_id}/status",
+        data={"csrf_token": "token", "status": "Completed"},
+    )
+
+    assert response.status_code == 403
+    assert status_of(appointment_id) == "Scheduled"
+
+
+def test_future_appointment_cannot_be_completed(data):
+    appointment_id, _ = make_appointment(data, 2)
+
+    with pytest.raises(InvalidStateError):
+        Appointment.update_status(
+            appointment_id,
+            data["doctor"],
+            "Completed",
+        )
+
+    assert status_of(appointment_id) == "Scheduled"
+
+
+def test_completed_appointment_cannot_be_updated_again(data):
+    appointment_id, _ = make_appointment(data, -2)
+
+    Appointment.update_status(
+        appointment_id,
+        data["doctor"],
+        "Completed",
+    )
+
+    with pytest.raises(InvalidStateError):
+        Appointment.update_status(
+            appointment_id,
+            data["doctor"],
+            "No-Show",
+        )
+
+    assert status_of(appointment_id) == "Completed"

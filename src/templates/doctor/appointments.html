@@ -1,18 +1,19 @@
+
 {% extends "base.html" %}
 {% block content %}
 <div class="container">
-    <h2>My Appointments</h2>
+    <h2>{{ t('appointments_title') }}</h2>
 
     {% for appointment in appointments %}
     <div class="card mb-3 p-3">
-        <h4>Appointment #{{ appointment.appointment_id }}</h4>
+        <h4>{{ t('appointment_number') }} #{{ appointment.appointment_id }}</h4>
 
-        <p><strong>Patient:</strong> {{ appointment.patient_name }}</p>
-        <p><strong>Type:</strong> {{ appointment.type }}</p>
-        <p><strong>Reason:</strong> {{ appointment.reason or "Not provided" }}</p>
-        <p><strong>Start:</strong> {{ appointment.start_time }}</p>
-        <p><strong>End:</strong> {{ appointment.end_time }}</p>
-        <p><strong>Status:</strong> {{ appointment.status }}</p>
+        <p><strong>{{ t('patient_label') }}:</strong> {{ appointment.patient_name }}</p>
+        <p><strong>{{ t('type_label') }}:</strong> {{ appointment.type }}</p>
+        <p><strong>{{ t('reason_label') }}:</strong> {{ appointment.reason or t('not_provided') }}</p>
+        <p><strong>{{ t('start_label') }}:</strong> {{ appointment.start_time }}</p>
+        <p><strong>{{ t('end_label') }}:</strong> {{ appointment.end_time }}</p>
+        <p><strong>{{ t('status_label') }}:</strong> {{ t('status_' ~ appointment.status|lower|replace('-', '_')) }}</p>
 
         {% if appointment.status == "Scheduled" and appointment.end_time <= now %}
         <form method="POST"
@@ -21,41 +22,41 @@
 
             <button class="btn btn-success" type="submit"
                     name="status" value="Completed">
-                Mark Completed
+                {{ t('mark_completed') }}
             </button>
 
             <button class="btn btn-warning" type="submit"
                     name="status" value="No-Show">
-                Mark No-Show
+                {{ t('mark_no_show') }}
             </button>
         </form>
         {% endif %}
 
         {% if appointment.status == "Completed" %}
         <hr>
-        <h5>Schedule Follow-up</h5>
+        <h5>{{ t('schedule_followup_title') }}</h5>
 
         <form method="POST"
               action="{{ url_for('follow_up.schedule', appointment_id=appointment.appointment_id) }}">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
-            <label>Follow-up Date</label>
+            <label>{{ t('followup_date_label') }}</label>
             <input type="date" name="due_date"
                    min="{{ now.strftime('%Y-%m-%d') }}"
                    required class="form-control mb-2">
 
-            <label>Instructions</label>
+            <label>{{ t('instructions_label') }}</label>
             <textarea name="instructions" maxlength="1000"
                       required class="form-control mb-2"></textarea>
 
             <button type="submit" class="btn btn-primary">
-                Schedule Follow-up
+                {{ t('schedule_followup') }}
             </button>
         </form>
         {% endif %}
     </div>
     {% else %}
-    <p>No appointments found.</p>
+    <p>{{ t('no_appointments') }}</p>
     {% endfor %}
 </div>
 {% endblock %}

@@ -135,6 +135,7 @@ class Appointment:
             (doctor_id,),
         )
 
+
     @staticmethod
     def update_status(aid, doctor_id, new_status, now=None):
         if new_status not in ("Completed", "No-Show"):
@@ -162,10 +163,12 @@ class Appointment:
             if int(owner_id) != int(doctor_id):
                 raise AppointmentAccessError()
 
-            if status != "Scheduled":
-                raise InvalidStateError(
-                    "Only scheduled appointments can be updated."
-                )
+            current_state = state_for(status)
+
+            if new_status == "Completed":
+                next_state = current_state.complete()
+            else:
+                next_state = current_state.no_show()
 
             if end_time > (now or datetime.now()):
                 raise InvalidStateError(
@@ -176,9 +179,9 @@ class Appointment:
                 """
                 UPDATE appointments
                 SET status = ?
-                WHERE appointment_id = ? AND status = 'Scheduled'
+                WHERE appointment_id = ? AND status = ?
                 """,
-                (new_status, aid),
+                (next_state.status, aid, status),
             )
 
             if cur.rowcount != 1:

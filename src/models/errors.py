@@ -6,7 +6,7 @@ class InvalidStateError(Exception):
     pass
 
 
-class AppointmentAccessError(Exception):
+class AppointmentAccessError(PermissionError):
     pass
 
 
