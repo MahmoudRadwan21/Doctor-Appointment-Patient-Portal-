@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ t('my_ratings') }}</h1>
+{% for a in appointments %}
+<div class="card">
+  <h3>{{ a.doctor_name }}</h3>
+  <p>{{ a.start_time.strftime('%d %b %Y, %H:%M') }}</p>
+  {% if a.score is not none %}
+    <p>{{ t('rating_yours') }}: {{ '★' * a.score }}{{ '☆' * (5 - a.score) }} ({{ a.score }}/5)</p>
+    {% if a.comment %}<p>{{ a.comment }}</p>{% endif %}
+  {% else %}
+    <form method="post" action="{{ url_for('rating.submit', appointment_id=a.appointment_id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label>{{ t('rating_score') }}
+        <select name="score" required>
+          {% for n in range(5, 0, -1) %}<option value="{{ n }}">{{ n }}</option>{% endfor %}
+        </select>
+      </label>
+      <label>{{ t('rating_comment') }}
+        <textarea name="comment" maxlength="1000"></textarea>
+      </label>
+      <button type="submit">{{ t('rating_submit') }}</button>
+    </form>
+  {% endif %}
+</div>
+{% else %}
+<p>{{ t('rating_none') }}</p>
+{% endfor %}
+{% endblock %}

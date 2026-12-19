@@ -9,6 +9,7 @@ from flask import (
 from models.follow_up import FollowUp
 from models.errors import AppointmentAccessError
 from utils.decorators import role_required
+from utils.translation import t
 
 bp = Blueprint("follow_up", __name__, url_prefix="/follow-ups")
 
@@ -46,7 +47,7 @@ def schedule(appointment_id):
             due_date,
             instructions,
         )
-        flash("Follow-up scheduled successfully.", "success")
+        flash(t("msg_followup_scheduled"), "success")
     except PermissionError:
         abort(403)
     except LookupError:
@@ -68,7 +69,7 @@ def submit_report(follow_up_id):
             session["user_id"],
             symptoms,
         )
-        flash("Your follow-up report was submitted.", "success")
+        flash(t("msg_report_submitted"), "success")
     except PermissionError:
         abort(403)
     except LookupError:
@@ -90,7 +91,7 @@ def review(follow_up_id):
             session["user_id"],
             response,
         )
-        flash("Follow-up report reviewed successfully.", "success")
+        flash(t("msg_review_submitted"), "success")
     except PermissionError:
         abort(403)
     except LookupError:

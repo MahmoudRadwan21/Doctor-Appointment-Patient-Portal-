@@ -165,6 +165,18 @@ class NotificationService:
             )
 
     @staticmethod
+    def prescription_issued(payload):
+        NotificationService._notify(
+            payload["patient_id"],
+            "prescription_issued",
+            (
+                f"Prescription #{payload['prescription_id']} was issued "
+                f"for appointment #{payload['appointment_id']}."
+            ),
+            subject="New Prescription Issued",
+        )
+
+    @staticmethod
     def send_upcoming_appointment_reminders(hours_ahead=24, now=None):
         """FR-20: send reminders for scheduled appointments starting within `hours_ahead` hours."""
         now = now or datetime.now()

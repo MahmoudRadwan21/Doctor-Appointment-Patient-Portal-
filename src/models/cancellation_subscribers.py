@@ -98,3 +98,15 @@ EventPublisher.subscribe(
         f"Generated meeting link for request #{p['request_id']} (appointment #{p['appointment_id']})",
     ),
 )
+
+EventPublisher.subscribe(
+    "prescription_issued", NotificationService.prescription_issued
+)
+EventPublisher.subscribe(
+    "prescription_issued",
+    lambda p: ActivityLogger.log(
+        p["doctor_id"],
+        "prescription_issued",
+        f"Prescription #{p['prescription_id']} issued for appointment #{p['appointment_id']}",
+    ),
+)
