@@ -19,7 +19,18 @@ def create_app(config_name="development"):
 
     @app.context_processor
     def inject_language():
-        return {"lang": session.get("lang", "en")}
+        unread = 0
+        user_id = session.get("user_id")
+        if user_id:
+            try:
+                from models.notification import Notification
+                unread = Notification.count_unread(user_id)
+            except Exception:
+                unread = 0
+        return {
+            "lang": session.get("lang", "en"),
+            "unread_notifications": unread,
+        }
 
     register_blueprints(app)
     import models.cancellation_subscribers  # registers FR-9 Observer subscribers

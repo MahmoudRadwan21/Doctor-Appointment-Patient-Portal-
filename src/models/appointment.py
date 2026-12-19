@@ -15,6 +15,7 @@ class Appointment:
     @staticmethod
     def book(patient_id, slot_id, appointment_type, reason=None, doctor_id=None):
         conn = db.get_connection()
+        payload = None
         try:
             cur = conn.cursor()
             slot = Slot.lock_for_booking(cur, slot_id)
@@ -32,7 +33,13 @@ class Appointment:
             )
             aid = cur.fetchone()[0]
             conn.commit()
-            return aid
+            payload = {
+                "appointment_id": aid,
+                "patient_id": patient_id,
+                "doctor_id": slot.doctor_id,
+                "start_time": slot.start_time,
+                "type": appointment_type,
+            }
         except pyodbc.IntegrityError as e:
             conn.rollback()
             if "one_scheduled_per_slot" in str(e):
@@ -43,6 +50,9 @@ class Appointment:
             raise
         finally:
             conn.close()
+
+        EventPublisher.publish("appointment_booked", payload)
+        return payload["appointment_id"]
 
     @staticmethod
     def list_for_patient(pid):

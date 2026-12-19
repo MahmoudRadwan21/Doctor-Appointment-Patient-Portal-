@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% block title %}{{ t('notif_title') }}{% endblock %}
+{% block content %}
+<section class="card">
+    <h1>{{ t('notif_title') }} ({{ unread_count }} {{ t('notif_unread_label') }})</h1>
+
+    <p>
+        <a class="btn" href="{{ url_for('notification.inbox', filter='all') }}">{{ t('notif_all') }}</a>
+        <a class="btn" href="{{ url_for('notification.inbox', filter='unread') }}">{{ t('notif_unread_only') }}</a>
+
+        {% if unread_count > 0 %}
+        <form method="post" action="{{ url_for('notification.mark_all_read') }}" class="inline-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn" type="submit">{{ t('notif_mark_all_read') }}</button>
+        </form>
+        {% endif %}
+    </p>
+
+    {% if notifications %}
+    <table>
+        <thead>
+            <tr>
+                <th>{{ t('notif_type') }}</th>
+                <th>{{ t('notif_message') }}</th>
+                <th>{{ t('notif_date') }}</th>
+                <th>{{ t('notif_status') }}</th>
+                <th>{{ t('notif_action') }}</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for n in notifications %}
+            <tr>
+                <td>{{ n.type }}</td>
+                <td>{{ n.message }}</td>
+                <td>{{ n.created_at.strftime('%Y-%m-%d %H:%M') if n.created_at else '—' }}</td>
+                <td>{{ t('notif_read') if n.is_read else t('notif_unread') }}</td>
+                <td>
+                    {% if not n.is_read %}
+                    <form method="post" action="{{ url_for('notification.mark_read', notification_id=n.notification_id) }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <input type="hidden" name="filter" value="{{ current_filter }}">
+                        <button class="btn" type="submit">{{ t('notif_mark_read') }}</button>
+                    </form>
+                    {% else %}
+                        —
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+        <p>{{ t('notif_empty') }}</p>
+    {% endif %}
+</section>
+{% endblock %}
