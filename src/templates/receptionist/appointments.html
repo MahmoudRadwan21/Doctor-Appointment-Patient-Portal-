@@ -3,6 +3,10 @@
 {% block content %}
 <section class="card">
   <h1>{{ t('rec_title') }}</h1>
+    <p>
+      <a class="btn" href="{{ url_for('receptionist.book_form') }}">{{ t('rec_book_new') }}
+      </a>
+    </p>
 
   <form method="get" action="{{ url_for('receptionist.appointment_list') }}">
     <label>{{ t('rec_status') }}
