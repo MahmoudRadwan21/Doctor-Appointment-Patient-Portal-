@@ -16,7 +16,7 @@
     <ul>
       {% for p in patients %}
       <li>
-        {{ p.full_name }} — {{ p.email }}{% if p.phone %} — {{ p.phone }}{% endif %}
+        {{ p.full_name }} — {{ p.email }}{% if p.phone %} — {{ p.phone }}{% endif %} ({{ t('rec_no_shows') }}: {{ p.no_show_count }})
         <a href="{{ url_for('receptionist.book_form', patient_id=p.user_id, doctor_id=doctor_id, day=day) }}">{{ t('rec_select') }}</a>
       </li>
       {% endfor %}
@@ -26,8 +26,38 @@
     {% endif %}
   {% endif %}
 
+  <details style="margin: 1rem 0;">
+    <summary><strong>{{ t('rec_register_new') }}</strong></summary>
+    <form method="post" action="{{ url_for('receptionist.register_patient') }}" style="margin-top: 0.75rem;">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label>{{ t('rec_full_name') }}
+        <input type="text" name="full_name" maxlength="100" required>
+      </label>
+      <label>{{ t('rec_email') }}
+        <input type="email" name="email" maxlength="255" required>
+      </label>
+      <label>{{ t('rec_phone') }}
+        <input type="text" name="phone" maxlength="20">
+      </label>
+      <label>{{ t('rec_dob') }}
+        <input type="date" name="date_of_birth" required>
+      </label>
+      <label>{{ t('rec_gender') }}
+        <select name="gender" required>
+          <option value="Male">{{ t('rec_male') }}</option>
+          <option value="Female">{{ t('rec_female') }}</option>
+        </select>
+      </label>
+      <label>
+        <input type="checkbox" name="consent" required>
+        {{ t('rec_consent') }}
+      </label>
+      <button class="btn" type="submit">{{ t('rec_register_btn') }}</button>
+    </form>
+  </details>
+
   {% if patient %}
-  <p><strong>{{ t('rec_patient') }}:</strong> {{ patient.full_name }} ({{ patient.email }})</p>
+  <p><strong>{{ t('rec_patient') }}:</strong> {{ patient.full_name }} ({{ patient.email }}) — <strong>{{ t('rec_no_shows') }}:</strong> {{ patient.no_show_count }}</p>
 
   <h2>2. {{ t('rec_step_doctor') }}</h2>
   <form method="get" action="{{ url_for('receptionist.book_form') }}">

@@ -1,4 +1,3 @@
-
 {% extends 'base.html' %}
 {% block title %}{{ t('rec_title') }}{% endblock %}
 {% block content %}
@@ -40,6 +39,7 @@
             <tr>
                 <th>#</th>
                 <th>{{ t('rec_patient') }}</th>
+                <th>{{ t('rec_no_shows') }}</th>
                 <th>{{ t('rec_doctor') }}</th>
                 <th>{{ t('rec_when') }}</th>
                 <th>{{ t('rec_type') }}</th>
@@ -53,6 +53,7 @@
             <tr>
                 <td>{{ a.appointment_id }}</td>
                 <td>{{ a.patient_name }}</td>
+                <td>{{ a.no_show_count }}</td>
                 <td>{{ a.doctor_name }}</td>
                 <td>{{ a.start_time.strftime('%Y-%m-%d %H:%M') }}</td>
                 <td>{{ a.type }}</td>
