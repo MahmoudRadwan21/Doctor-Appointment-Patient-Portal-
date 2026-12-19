@@ -277,5 +277,6 @@ def change_password():
 
     User.change_password(user.user_id, new_password)
     session["must_change_password"] = False
+    session.pop("csrf_token", None)
     flash(t("msg_password_changed"), "success")
     return redirect(url_for("auth.home"))

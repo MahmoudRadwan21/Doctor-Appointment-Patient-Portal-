@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}{% endblock %} | {{ t('app_name') }}</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css', v=10) }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css', v=11) }}">
   {% block head %}{% endblock %}
 </head>
 <body>
@@ -16,12 +16,12 @@
           {% if session.get('role') == 'patient' %}
             <a href="{{ url_for('appointment.my_appointments') }}">{{ t('nav_my_appointments') }}</a>
             <a href="{{ url_for('medical_history.mine') }}">{{ t('nav_my_history') }}</a>
-            <a href="{{ url_for('follow_up.mine') }}">{{ t('nav_my_follow_ups') }}</a>
+            <a href="{{ url_for('follow_up.mine') }}">{{ t('nav_my_followups') }}</a>
           {% elif session.get('role') == 'doctor' %}
             <a href="{{ url_for('schedule.view') }}">{{ t('nav_my_schedule') }}</a>
             <a href="{{ url_for('medical_history.my_patients') }}">{{ t('nav_my_patients') }}</a>
             <a href="{{ url_for('appointment.doctor_appointments') }}">{{ t('nav_doctor_appointments') }}</a>
-            <a href="{{ url_for('follow_up.doctor_list') }}">{{ t('nav_follow_ups') }}</a>
+            <a href="{{ url_for('follow_up.doctor_list') }}">{{ t('nav_followups') }}</a>
           {% elif session.get('role') == 'receptionist' %}
             <a href="{{ url_for('receptionist.appointment_list') }}">{{ t('nav_reception') }}</a>
           {% endif %}
@@ -34,7 +34,7 @@
             {% endif %}
           </a>
         {% endif %}
-        <a href="{{ url_for('auth.change_password') }}">{{ t('nav_change_password') }}</a>
+        <a href="{{ url_for('auth.change_password') }}"{% if request.endpoint == 'auth.change_password' %} aria-current="page"{% endif %}>{{ t('nav_change_password') }}</a>
         <form method="post" action="{{ url_for('auth.logout') }}" class="inline-form">
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
           <button type="submit" class="btn btn-light">{{ t('nav_logout') }}</button>

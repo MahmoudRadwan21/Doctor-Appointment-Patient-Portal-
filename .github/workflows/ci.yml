@@ -64,4 +64,4 @@ jobs:
       - name: Build and verify Docker image
         run: |
           docker build -t doctor-portal:ci .
-          docker run --rm doctor-portal:ci python -c "import pyodbc, flask, app; print('ODBC drivers:', pyodbc.drivers())"
+          docker run --rm doctor-portal:ci python -c "import pyodbc, flask, gunicorn, wsgi; assert wsgi.app is not None; print('ODBC drivers:', pyodbc.drivers())"

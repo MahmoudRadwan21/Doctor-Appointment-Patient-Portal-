@@ -11,74 +11,80 @@ CSAI 203 Introduction to Software Engineering, Fall 2026.
 
 ## Description
 
-A web application for a clinic. Patients register, search for doctors, book and cancel appointments and keep their medical history. Doctors manage their schedule and view the history of their patients. Receptionists manage appointments, and the admin creates staff accounts.
+A web application for a clinic. Patients register, search for doctors, book and cancel appointments, manage follow-ups, and keep their medical history. Doctors manage their schedule and view the history of their patients. Receptionists manage appointments and online consultation links, and the admin creates and manages staff accounts.
 
-The interface is available in English and Arabic.
+The interface supports instant switching between English (LTR) and Arabic (RTL).
 
 Built with Python, Flask, Jinja2, SQL Server and pyodbc, following the MVC pattern.
 
 ## Features
 
-- Patient registration, login and logout
+- Patient registration, login, logout, password reset (single-use expiring tokens), and forced temporary-password change
+- Role-based access control (patient, doctor, receptionist, admin) with progressive login lockout and CSRF protection
 - Doctor search by specialty and doctor profile with available time slots
-- Appointment booking and cancellation
-- Medical history for patients, viewable by doctors
-- Doctor schedule management (add and view time slots)
-- Admin dashboard and staff account creation
-- English and Arabic interface
+- Appointment booking, rescheduling, cancellation, online consultation requests, and follow-ups
+- Versioned medical history for patients, viewable by their doctors
+- Doctor schedule management (add, block, and release time slots)
+- In-app notifications and reminder jobs
+- Admin dashboard and staff account management
+- Bilingual English / Arabic interface (EN/AR toggle with RTL layout and database persistence)
+
 ## Project Structure
 
 ```
 .
-├── src/
-│   ├── models/        data access and business logic
-│   ├── controllers/   Flask blueprints (routes)
-│   ├── templates/     Jinja2 pages
-│   ├── static/        CSS and JavaScript
-│   └── utils/         CSRF, role checks, translations
-├── tests/             automated tests
-├── deployment/        schema.sql, seed.sql
-├── docs/              SRS, design and phase reports
-├── requirements.txt
-└── .env.example
+??? .github/workflows/ CI pipeline (SQL Server, pytest, Docker build)
+??? src/
+?   ??? models/        data access and business logic
+?   ??? controllers/   Flask blueprints (routes)
+?   ??? templates/     Jinja2 pages
+?   ??? static/        CSS and JavaScript
+?   ??? utils/         CSRF, role checks, translations
+?   ??? app.py         Flask application factory
+?   ??? wsgi.py        Gunicorn production entry point
+??? tests/             automated unit, integration, security & performance tests
+??? deployment/        schema.sql, seed.sql
+??? docs/              SRS, design, security & performance reports
+??? Dockerfile         containerized production build (Gunicorn + ODBC Driver 18)
+??? requirements.txt
+??? .env.example
 ```
+
 ## Setup (Windows)
 
-Requirements: Python 3.11, SQL Server, SQL Server Management Studio and ODBC Driver 18 for SQL Server.
+Requirements: Python 3.11+, SQL Server, SQL Server Management Studio and ODBC Driver 18 for SQL Server.
 
-1. Clone the repository and open a Command Prompt in its folder.
+1. Clone the repository and open a terminal in its folder.
+2. Run `deployment/schema.sql` then `deployment/seed.sql` in SQL Server Management Studio.
+3. Copy `.env.example` to `.env` and set `DB_CONNECTION` and `SECRET_KEY`.
+4. Create a virtual environment and install dependencies:
 
-2. Open `deployment/schema.sql` in SQL Server Management Studio and run it. It creates the `ClinicDB` database.
+```
+python -m venv venv
+venv\Scripts\activate
+pip install -r requirements.txt
+```
 
-3. Open `deployment/seed.sql` in SQL Server Management Studio and run it. It adds specialties, demo accounts, doctors and time slots for the next 7 days. It is safe to run twice.
+5. Run the application:
 
-4. Create the settings file:
+```
+python src\app.py
+```
 
-   ```
-   copy .env.example .env
-   ```
+6. Open http://127.0.0.1:5000
 
-5. Edit `.env`: inside the `DB_CONNECTION` line, change `SERVER=localhost` if your server has another name, and set `SECRET_KEY` to a long random value.
+## Running with Docker
 
-6. Create the environment and install the packages:
-
-   ```
-   python -m venv venv
-   venv\Scripts\activate
-   pip install -r requirements.txt
-   ```
-
-7. Run the application:
-
-   ```
-   python src\app.py
-   ```
-
-8. Open http://127.0.0.1:5000
+```bash
+docker build -t doctor-portal .
+docker run --rm -p 5000:5000 \
+  -e SECRET_KEY="replace-with-strong-random-secret" \
+  -e SESSION_COOKIE_SECURE=false \
+  -e DB_CONNECTION="DRIVER={ODBC Driver 18 for SQL Server};SERVER=host.docker.internal,1433;DATABASE=ClinicDB;UID=sa;PWD=<PASSWORD>;Encrypt=yes;TrustServerCertificate=yes" \
+  doctor-portal
+```
 
 ## Demo Accounts
-
-These accounts are created by `seed.sql` for testing only.
 
 | Role | Email | Password |
 |------|-------|----------|
@@ -87,20 +93,18 @@ These accounts are created by `seed.sql` for testing only.
 | Doctor | ahmed@clinic.com (also mona, karim, laila, omar, heba) | Doctor@123 |
 | Patient | patient1@clinic.com | Patient@123 |
 
-Registration creates patient accounts. Staff accounts are created by the admin.
-
-The seeded time slots start from the day after you run `seed.sql` and cover 7 days. Use the date field on a doctor's profile page to move between days. If the slots have run out, a doctor can add new ones from the schedule page.
-
-## Tests
-
-The tests need the database from step 2.
+## Tests & CI
 
 ```
-pytest -q
+pytest -v
 ```
+
+GitHub Actions (`.github/workflows/ci.yml`) provisions SQL Server 2022, loads `schema.sql` and `seed.sql`, runs `pytest -v`, and builds/verifies the Docker image on every push and pull request.
 
 ## Documents
 
 - [Software Requirements Specification](docs/SRS.pdf)
 - [Software Design Document](docs/Design.pdf)
-- [Cancellation and medical history notes](docs/Phase4_Member4_Report.md)
+- [NFR-1 Performance Report](docs/NFR1_Performance_Report.md)
+- [NFR-2 Security Verification Report](docs/NFR2_Security_Report.md)
+- [Cancellation and Medical History Notes](docs/Phase4_Member4_Report.md)

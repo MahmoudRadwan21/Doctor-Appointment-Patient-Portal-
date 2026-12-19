@@ -300,3 +300,60 @@ def test_tc09_rbac_blocks_cross_role_access(role, forbidden_endpoints):
     for url in urls:
         resp = client.get(url)
         assert resp.status_code == 403, f"Expected 403 for role={role} on {url}, got {resp.status_code}"
+
+
+def test_tc08_http_reset_password_end_to_end(security_user):
+    email, user_id = security_user
+    raw_token = PasswordResetToken.generate(user_id)
+    app = create_app("testing")
+    client = app.test_client()
+
+    token = _set_csrf(client)
+    short_resp = client.post(
+        f"/reset-password/{raw_token}",
+        data={"csrf_token": token, "password": "short", "confirm_password": "short"},
+    )
+    assert short_resp.status_code == 200
+    assert "at least 8 characters" in short_resp.get_data(as_text=True)
+
+    token = _set_csrf(client)
+    ok_resp = client.post(
+        f"/reset-password/{raw_token}",
+        data={"csrf_token": token, "password": NEW_PASSWORD, "confirm_password": NEW_PASSWORD},
+        follow_redirects=True,
+    )
+    assert ok_resp.status_code == 200
+    assert "password has been reset" in ok_resp.get_data(as_text=True).lower()
+
+    reuse_resp = client.get(f"/reset-password/{raw_token}", follow_redirects=True)
+    assert "invalid or has expired" in reuse_resp.get_data(as_text=True).lower()
+    assert User.authenticate(email, NEW_PASSWORD).user_id == user_id
+
+
+def test_nfr2_csrf_token_rotates_after_password_change(security_user):
+    email, _ = security_user
+    app = create_app("testing")
+    client = app.test_client()
+
+    token = _set_csrf(client, "initial-csrf")
+    client.post("/login", data={"csrf_token": token, "email": email, "password": PASSWORD})
+
+    old_csrf = _set_csrf(client, "before-change-csrf")
+    resp = client.post(
+        "/change-password",
+        data={
+            "csrf_token": old_csrf,
+            "current_password": PASSWORD,
+            "new_password": NEW_PASSWORD,
+            "confirm_password": NEW_PASSWORD,
+        },
+    )
+    assert resp.status_code == 302
+    with client.session_transaction() as s:
+        assert s.get("csrf_token") != old_csrf
+
+
+def test_wsgi_entrypoint_creates_app():
+    import wsgi
+    assert wsgi.app is not None
+    assert "auth.login" in wsgi.app.view_functions

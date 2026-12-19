@@ -1580,29 +1580,42 @@ td:has(> time),
   table { display: block; overflow-x: auto; }
   .dp-popover { width: 292px; }
 }
+
 /* FR-5 language toggle & warning flash */
 .lang-switch {
   display: inline-flex;
   align-items: center;
-  gap: 0.25rem;
-  margin-inline-start: 0.5rem;
+  gap: 4px;
+  padding: 2px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.08);
+  margin-inline-start: 4px;
 }
 .lang-btn {
-  padding: 0.28rem 0.55rem;
+  padding: 4px 10px;
   font-size: 0.82rem;
-  border: 1px solid rgba(255, 255, 255, 0.55);
+  font-weight: 600;
+  line-height: 1.25;
+  border: 0;
   border-radius: 6px;
   background: transparent;
-  color: inherit;
+  color: var(--text-inverse);
+  opacity: 0.88;
   cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, opacity 0.15s ease;
+}
+.lang-btn:hover {
+  opacity: 1;
+  background: rgba(255, 255, 255, 0.16);
 }
 .lang-btn.active {
-  background: #ffffff;
-  color: #164e63;
-  font-weight: 700;
+  opacity: 1;
+  background: var(--text-inverse);
+  color: var(--brand-deep);
 }
 .flash-warning {
-  background: #fef3c7;
-  color: #92400e;
-  border: 1px solid #f59e0b;
+  background: var(--warning-bg);
+  color: var(--warning-text);
+  border: 1px solid var(--warning-border);
 }
