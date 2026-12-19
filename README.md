@@ -23,22 +23,12 @@ Built with Python, Flask, Jinja2, SQL Server and pyodbc, following the MVC patte
 - Patient registration, login, logout, password reset (single-use expiring tokens), and forced temporary-password change
 - Role-based access control (patient, doctor, receptionist, admin) with progressive login lockout and CSRF protection
 - Doctor search by specialty and doctor profile with available time slots
-<<<<<<< HEAD
 - Appointment booking, rescheduling, cancellation, online consultation requests, and follow-ups
 - Versioned medical history for patients, viewable by their doctors
 - Doctor schedule management (add, block, and release time slots)
 - In-app notifications and reminder jobs
 - Admin dashboard and staff account management
 - Bilingual English / Arabic interface (EN/AR toggle with RTL layout and database persistence)
-=======
-- Appointment booking and cancellation
-- Medical history for patients, viewable by doctors
-- Doctor schedule management (add and view time slots)
-- Admin dashboard and staff account creation
-- English and Arabic interface
-- Online consultations and notifications
-- Follow-up scheduling, progress reports and doctor reviews
-- Appointment status management
 
 ## Member 4 – Phase 4
 
@@ -85,7 +75,6 @@ The script can be scheduled using Windows Task Scheduler.
 Windows Task Scheduler is a local scheduling option. In production, configure an appropriate scheduler or cron job to execute the script daily.
 
 The reminder process is separate from the Flask web server and must be scheduled explicitly.
->>>>>>> origin/main
 
 ## Project Structure
 
@@ -112,37 +101,6 @@ The reminder process is separate from the Flask web server and must be scheduled
 
 Requirements: Python 3.11+, SQL Server, SQL Server Management Studio and ODBC Driver 18 for SQL Server.
 
-<<<<<<< HEAD
-1. Clone the repository and open a terminal in its folder.
-2. Run `deployment/schema.sql` then `deployment/seed.sql` in SQL Server Management Studio.
-3. Copy `.env.example` to `.env` and set `DB_CONNECTION` and `SECRET_KEY`.
-4. Create a virtual environment and install dependencies:
-
-```
-python -m venv venv
-venv\Scripts\activate
-pip install -r requirements.txt
-```
-
-5. Run the application:
-
-```
-python src\app.py
-```
-
-6. Open http://127.0.0.1:5000
-
-## Running with Docker
-
-```bash
-docker build -t doctor-portal .
-docker run --rm -p 5000:5000 \
-  -e SECRET_KEY="replace-with-strong-random-secret" \
-  -e SESSION_COOKIE_SECURE=false \
-  -e DB_CONNECTION="DRIVER={ODBC Driver 18 for SQL Server};SERVER=host.docker.internal,1433;DATABASE=ClinicDB;UID=sa;PWD=<PASSWORD>;Encrypt=yes;TrustServerCertificate=yes" \
-  doctor-portal
-```
-=======
 1. Clone the repository and open a Command Prompt in its folder.
 2. Open `deployment/schema.sql` in SQL Server Management Studio and run it. It creates the `ClinicDB` database.
 3. Open `deployment/seed.sql` in SQL Server Management Studio and run it. It adds specialties, demo accounts, doctors and time slots for the next 7 days. It is safe to run twice.
@@ -168,7 +126,17 @@ docker run --rm -p 5000:5000 \
    ```
 
 8. Open http://127.0.0.1:5000
->>>>>>> origin/main
+
+## Running with Docker
+
+```bash
+docker build -t doctor-portal .
+docker run --rm -p 5000:5000 \
+  -e SECRET_KEY="replace-with-strong-random-secret" \
+  -e SESSION_COOKIE_SECURE=false \
+  -e DB_CONNECTION="DRIVER={ODBC Driver 18 for SQL Server};SERVER=host.docker.internal,1433;DATABASE=ClinicDB;UID=sa;PWD=<PASSWORD>;Encrypt=yes;TrustServerCertificate=yes" \
+  doctor-portal
+```
 
 ## Demo Accounts
 
@@ -181,13 +149,8 @@ docker run --rm -p 5000:5000 \
 
 ## Tests & CI
 
-<<<<<<< HEAD
-```
-pytest -v
-=======
 ```bash
-pytest -q
->>>>>>> origin/main
+pytest -v
 ```
 
 GitHub Actions (`.github/workflows/ci.yml`) provisions SQL Server 2022, loads `schema.sql` and `seed.sql`, runs `pytest -v`, and builds/verifies the Docker image on every push and pull request.
