@@ -1,4 +1,4 @@
-{% extends "base.html" %}
+﻿{% extends "base.html" %}
 {% block content %}
 <div class="container">
     <h2>My Appointments</h2>
@@ -47,6 +47,13 @@
         {% endif %}
 
         {% if appointment.status == "Completed" %}
+        <hr>
+        <h5>Prescription</h5>
+        <a href="/doctor/appointments/{{ appointment.appointment_id }}/prescription"
+           class="btn btn-success mb-2">
+            Issue Prescription
+        </a>
+
         <hr>
         <h5>Schedule Follow-up</h5>
 

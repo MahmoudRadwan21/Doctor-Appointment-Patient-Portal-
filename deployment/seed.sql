@@ -81,3 +81,25 @@ BEGIN
     SET @day += 1;
 END
 GO
+
+-- 6) Completed appointment for testing Ratings (FR-21) and Prescriptions (FR-19)
+DECLARE @past_start DATETIME2 = DATEADD(HOUR, 10, CAST(CAST(DATEADD(DAY, -2, SYSDATETIME()) AS DATE) AS DATETIME2));
+DECLARE @past_end   DATETIME2 = DATEADD(MINUTE, 30, @past_start);
+
+DECLARE @doc_id INT = (SELECT user_id FROM users WHERE email = N'ahmed@clinic.com');
+DECLARE @pat_id INT = (SELECT user_id FROM users WHERE email = N'patient1@clinic.com');
+
+IF NOT EXISTS (SELECT 1 FROM slots WHERE doctor_id = @doc_id AND start_time = @past_start)
+BEGIN
+    INSERT INTO slots (doctor_id, start_time, end_time, status)
+    VALUES (@doc_id, @past_start, @past_end, 'Booked');
+END
+
+DECLARE @past_slot_id INT = (SELECT slot_id FROM slots WHERE doctor_id = @doc_id AND start_time = @past_start);
+
+IF NOT EXISTS (SELECT 1 FROM appointments WHERE slot_id = @past_slot_id)
+BEGIN
+    INSERT INTO appointments (patient_id, slot_id, type, status)
+    VALUES (@pat_id, @past_slot_id, 'In-person', 'Completed');
+END
+GO
