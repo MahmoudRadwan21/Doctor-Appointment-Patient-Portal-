@@ -13,6 +13,11 @@ MAX_LOCK_SECONDS = 300
 ALLOWED_LANGUAGES = ("en", "ar")
 
 
+from werkzeug.security import check_password_hash as _cph, generate_password_hash as _gph
+
+_DUMMY_HASH = _gph("not-a-real-password")
+
+
 class InvalidCredentialsError(Exception):
     pass
 
@@ -133,6 +138,7 @@ class User:
     def authenticate(email, password):
         user = User.find_by_email(email)
         if user is None:
+            _cph(_DUMMY_HASH, password or "")  # same hashing cost for unknown e-mails
             ActivityLogger.log(None, "login_failed", "unknown email")
             raise InvalidCredentialsError()
 
