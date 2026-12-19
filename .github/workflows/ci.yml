@@ -1,0 +1,67 @@
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-22.04
+
+    services:
+      sqlserver:
+        image: mcr.microsoft.com/mssql/server:2022-latest
+        env:
+          ACCEPT_EULA: "Y"
+          MSSQL_SA_PASSWORD: "ClinicCI!2026Strong"
+        ports:
+          - 1433:1433
+        options: >-
+          --health-cmd "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P 'ClinicCI!2026Strong' -C -Q 'SELECT 1' || /opt/mssql-tools/bin/sqlcmd -S localhost -U sa -P 'ClinicCI!2026Strong' -Q 'SELECT 1' || exit 1"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 20
+
+    env:
+      SECRET_KEY: "ci-only-test-secret-key"
+      DB_CONNECTION: "DRIVER={ODBC Driver 18 for SQL Server};SERVER=127.0.0.1,1433;DATABASE=ClinicDB;UID=sa;PWD=ClinicCI!2026Strong;Encrypt=yes;TrustServerCertificate=yes"
+      MAIL_ENABLED: "false"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install ODBC Driver 18 and sqlcmd
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y curl gnupg apt-transport-https unixodbc-dev
+          curl -fsSL https://packages.microsoft.com/keys/microsoft.asc | sudo gpg --dearmor -o /usr/share/keyrings/microsoft-prod.gpg
+          curl -fsSL https://packages.microsoft.com/config/ubuntu/22.04/prod.list | sudo tee /etc/apt/sources.list.d/mssql-release.list
+          sudo apt-get update
+          sudo ACCEPT_EULA=Y apt-get install -y msodbcsql18 mssql-tools18
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Initialize ClinicDB schema and seed data
+        run: |
+          /opt/mssql-tools18/bin/sqlcmd -S 127.0.0.1,1433 -U sa -P "ClinicCI!2026Strong" -C -b -i deployment/schema.sql
+          /opt/mssql-tools18/bin/sqlcmd -S 127.0.0.1,1433 -U sa -P "ClinicCI!2026Strong" -C -b -i deployment/seed.sql
+
+      - name: Run automated pytest suite
+        run: |
+          pytest -v
+
+      - name: Build and verify Docker image
+        run: |
+          docker build -t doctor-portal:ci .
+          docker run --rm doctor-portal:ci python -c "import pyodbc, flask, app; print('ODBC drivers:', pyodbc.drivers())"

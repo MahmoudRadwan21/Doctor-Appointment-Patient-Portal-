@@ -1,0 +1,17 @@
+.git
+.github
+.env
+.env.*
+!.env.example
+__pycache__
+*.pyc
+.pytest_cache
+.mypy_cache
+venv
+.venv
+docs
+tests
+*.log
+*.zip
+repo_snapshot.txt
+CSAI203_Course*
