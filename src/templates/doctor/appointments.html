@@ -14,6 +14,21 @@
         <p><strong>End:</strong> {{ appointment.end_time }}</p>
         <p><strong>Status:</strong> {{ appointment.status }}</p>
 
+        {% if appointment.type == "Online" and appointment.status == "Scheduled" %}
+            {% if appointment.meeting_link %}
+            <p>
+                <strong>{{ t('cons_meeting_link') }}:</strong>
+                <a class="btn btn-primary" href="{{ appointment.meeting_link }}" target="_blank" rel="noopener noreferrer">
+                    {{ t('cons_join') }}
+                </a>
+            </p>
+            {% elif appointment.consultation_status == "Pending" %}
+            <p>
+                <strong>{{ t('cons_online_col') }}:</strong> {{ t('cons_pending_badge') }}
+            </p>
+            {% endif %}
+        {% endif %}
+
         {% if appointment.status == "Scheduled" and appointment.end_time <= now %}
         <form method="POST"
               action="{{ url_for('appointment.update_appointment_status', appointment_id=appointment.appointment_id) }}">

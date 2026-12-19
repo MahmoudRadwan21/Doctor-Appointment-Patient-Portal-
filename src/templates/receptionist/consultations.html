@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% block title %}{{ t('cons_title') }}{% endblock %}
+{% block content %}
+<section class="card">
+    <h1>{{ t('cons_title') }}</h1>
+    <p><a href="{{ url_for('receptionist.appointment_list') }}">&lt; {{ t('rec_back') }}</a></p>
+
+    <h2>{{ t('cons_pending_heading') }}</h2>
+    {% if pending %}
+    <table>
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>{{ t('rec_patient') }}</th>
+                <th>{{ t('rec_doctor') }}</th>
+                <th>{{ t('rec_when') }}</th>
+                <th>{{ t('rec_status') }}</th>
+                <th>{{ t('rec_action') }}</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for r in pending %}
+            <tr>
+                <td>#{{ r.appointment_id }}</td>
+                <td>{{ r.patient_name }}</td>
+                <td>{{ r.doctor_name }}</td>
+                <td>{{ r.start_time.strftime('%Y-%m-%d %H:%M') }}</td>
+                <td>{{ r.status }}</td>
+                <td>
+                    <form method="post" action="{{ url_for('consultation.set_meeting_link', request_id=r.request_id) }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button class="btn" type="submit">{{ t('cons_generate_link') }}</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+        <p>{{ t('cons_no_pending') }}</p>
+    {% endif %}
+
+    <hr>
+
+    <h2>{{ t('cons_sent_heading') }}</h2>
+    {% if sent %}
+    <table>
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>{{ t('rec_patient') }}</th>
+                <th>{{ t('rec_doctor') }}</th>
+                <th>{{ t('rec_when') }}</th>
+                <th>{{ t('cons_meeting_link') }}</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for r in sent %}
+            <tr>
+                <td>#{{ r.appointment_id }}</td>
+                <td>{{ r.patient_name }}</td>
+                <td>{{ r.doctor_name }}</td>
+                <td>{{ r.start_time.strftime('%Y-%m-%d %H:%M') }}</td>
+                <td>
+                    <a href="{{ r.meeting_link }}" target="_blank" rel="noopener noreferrer">{{ r.meeting_link }}</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+        <p>{{ t('cons_no_sent') }}</p>
+    {% endif %}
+</section>
+{% endblock %}

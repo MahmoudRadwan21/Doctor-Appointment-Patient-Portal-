@@ -5,6 +5,7 @@
     <h1>{{ t('rec_title') }}</h1>
     <p>
         <a class="btn" href="{{ url_for('receptionist.book_form') }}">{{ t('rec_book_new') }}</a>
+        <a class="btn" href="{{ url_for('consultation.pending_requests') }}">{{ t('cons_nav_pending') }}</a>
     </p>
 
     <form method="get" action="{{ url_for('receptionist.appointment_list') }}">
